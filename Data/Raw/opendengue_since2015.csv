@@ -1,0 +1,135 @@
+"Country","admin","data_start","data_end","Min_Spatial_Scale","Min_Temporal_Scale","total_cases","continent","region_un","region_wb","subregion"
+"AFGHANISTAN","Afghanistan","2021-09-05","2025-03-31","Admin0","Week",3501,"Asia","Asia","South Asia","Southern Asia"
+"AMERICAN SAMOA",NA,"2016-01-01","2024-12-28","Admin0","Week",115,NA,NA,NA,NA
+"ANGOLA","Angola","2024-01-01","2025-02-28","Admin0","Month",146,"Africa","Africa","Sub-Saharan Africa","Middle Africa"
+"ANGUILLA",NA,"2015-01-04","2024-12-31","Admin0","Week",66,NA,NA,NA,NA
+"ANTIGUA AND BARBUDA","Antigua and Barbuda","2015-01-04","2024-12-31","Admin0","Week",2018,"North America","Americas","Latin America & Caribbean","Caribbean"
+"ARGENTINA","Argentina","2015-01-04","2024-12-31","Admin2","Week",44909,"South America","Americas","Latin America & Caribbean","South America"
+"ARUBA",NA,"2016-01-01","2024-12-31","Admin0","Week",891,NA,NA,NA,NA
+"AUSTRALIA","Australia","2015-02-01","2025-04-30","Admin1","Month",12164,"Oceania","Oceania","East Asia & Pacific","Australia and New Zealand"
+"AUSTRALIA","Indian Ocean Territories","2015-02-01","2025-04-30","Admin1","Month",12164,"Asia","Africa","East Asia & Pacific","Seven seas (open ocean)"
+"AUSTRALIA","Heard Island and McDonald Islands","2015-02-01","2025-04-30","Admin1","Month",12164,"Seven seas (open ocean)","Africa","Sub-Saharan Africa","Seven seas (open ocean)"
+"AUSTRALIA","Norfolk Island","2015-02-01","2025-04-30","Admin1","Month",12164,"Oceania","Oceania","East Asia & Pacific","Australia and New Zealand"
+"AUSTRALIA","Ashmore and Cartier Islands","2015-02-01","2025-04-30","Admin1","Month",12164,"Oceania","Oceania","East Asia & Pacific","Australia and New Zealand"
+"BAHAMAS","The Bahamas","2015-01-04","2024-12-31","Admin0","Week",337,"North America","Americas","Latin America & Caribbean","Caribbean"
+"BANGLADESH","Bangladesh","2015-02-01","2025-03-31","Admin0","Month",641280,"Asia","Asia","South Asia","Southern Asia"
+"BARBADOS","Barbados","2015-01-04","2024-12-31","Admin0","Week",7059,"North America","Americas","Latin America & Caribbean","Caribbean"
+"BELIZE","Belize","2015-01-04","2024-12-31","Admin0","Week",41226,"North America","Americas","Latin America & Caribbean","Central America"
+"BENIN","Benin","2024-01-01","2025-03-31","Admin0","Month",45,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"BERMUDA",NA,"2015-01-04","2024-12-31","Admin0","Week",8,NA,NA,NA,NA
+"BOLIVIA","Bolivia","2015-01-04","2024-12-31","Admin1","Week",302688,"South America","Americas","Latin America & Caribbean","South America"
+"BONAIRE, SAINT EUSTATIUS AND SABA",NA,"2017-12-31","2024-12-31","Admin0","Week",207,NA,NA,NA,NA
+"BRAZIL","Brazil","2015-01-04","2024-12-31","Admin2","Week",16120037,"South America","Americas","Latin America & Caribbean","South America"
+"BURKINA FASO","Burkina Faso","2024-01-01","2025-03-31","Admin0","Month",82723,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"CABO VERDE","Cabo Verde","2023-11-01","2025-03-31","Admin0","Month",26332,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"CAMBODIA","Cambodia","2015-01-04","2024-12-31","Admin0","Week",179269,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"CAMEROON","Cameroon","2024-01-01","2025-03-31","Admin0","Month",117,"Africa","Africa","Sub-Saharan Africa","Middle Africa"
+"CAYMAN ISLANDS",NA,"2015-01-04","2024-12-31","Admin0","Week",388,NA,NA,NA,NA
+"CENTRAL AFRICAN REPUBLIC","Central African Republic","2024-01-01","2024-09-30","Admin0","Month",207,"Africa","Africa","Sub-Saharan Africa","Middle Africa"
+"CHAD","Chad","2024-01-01","2025-03-31","Admin0","Month",11,"Africa","Africa","Sub-Saharan Africa","Middle Africa"
+"CHILE","Chile","2015-01-04","2024-12-31","Admin0","Week",220,"South America","Americas","Latin America & Caribbean","South America"
+"COLOMBIA","Colombia","2015-01-04","2024-12-31","Admin2","Week",582542,"South America","Americas","Latin America & Caribbean","South America"
+"COOK ISLANDS",NA,"2016-01-01","2024-12-28","Admin0","Week",402,NA,NA,NA,NA
+"COTE D'IVOIRE","Ivory Coast","2023-01-01","2025-03-31","Admin0","Month",10099,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"CUBA","Cuba","2015-12-27","2024-12-31","Admin0","Week",2962,"North America","Americas","Latin America & Caribbean","Caribbean"
+"CURACAO",NA,"2015-01-04","2024-12-31","Admin0","Week",262,NA,NA,NA,NA
+"DOMINICA","Dominica","2015-01-04","2023-12-31","Admin0","Week",1411,"North America","Americas","Latin America & Caribbean","Caribbean"
+"DOMINICAN REPUBLIC","Dominican Republic","2015-01-04","2024-12-31","Admin0","Week",103514,"North America","Americas","Latin America & Caribbean","Caribbean"
+"ECUADOR","Ecuador","2015-01-04","2024-12-31","Admin1","Week",5567,"South America","Americas","Latin America & Caribbean","South America"
+"EL SALVADOR","El Salvador","2015-01-04","2024-12-31","Admin0","Week",141257,"North America","Americas","Latin America & Caribbean","Central America"
+"ERITREA","Eritrea","2024-01-01","2025-02-28","Admin0","Month",14697,"Africa","Africa","Sub-Saharan Africa","Eastern Africa"
+"ETHIOPIA","Ethiopia","2023-04-01","2025-03-31","Admin0","Month",30209,"Africa","Africa","Sub-Saharan Africa","Eastern Africa"
+"FIJI","Fiji","2016-01-01","2024-12-28","Admin0","Week",35042,"Oceania","Oceania","East Asia & Pacific","Melanesia"
+"FRANCE","France","2016-01-01","2025-03-31","Admin0","Month",85,"Europe","Europe","Europe & Central Asia","Western Europe"
+"FRANCE","Saint Pierre and Miquelon","2016-01-01","2025-03-31","Admin0","Month",85,"North America","Americas","North America","Northern America"
+"FRANCE","Wallis and Futuna","2016-01-01","2025-03-31","Admin0","Month",85,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"FRANCE","Saint Martin","2016-01-01","2025-03-31","Admin0","Month",85,"North America","Americas","Latin America & Caribbean","Caribbean"
+"FRANCE","Saint Barthelemy","2016-01-01","2025-03-31","Admin0","Month",85,"North America","Americas","Latin America & Caribbean","Caribbean"
+"FRANCE","French Polynesia","2016-01-01","2025-03-31","Admin0","Month",85,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"FRANCE","New Caledonia","2016-01-01","2025-03-31","Admin0","Month",85,"Oceania","Oceania","East Asia & Pacific","Melanesia"
+"FRANCE","French Southern and Antarctic Lands","2016-01-01","2025-03-31","Admin0","Month",85,"Seven seas (open ocean)","Africa","Sub-Saharan Africa","Seven seas (open ocean)"
+"FRENCH GUIANA",NA,"2015-01-04","2024-12-31","Admin0","Week",28362,NA,NA,NA,NA
+"FRENCH POLYNESIA",NA,"2015-01-04","2024-12-28","Admin0","Week",2512,NA,NA,NA,NA
+"GHANA","Ghana","2024-01-01","2025-03-31","Admin0","Month",1165,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"GRENADA","Grenada","2015-01-04","2024-12-31","Admin0","Week",2972,"North America","Americas","Latin America & Caribbean","Caribbean"
+"GUADELOUPE",NA,"2015-01-04","2024-12-31","Admin0","Week",46663,NA,NA,NA,NA
+"GUAM",NA,"2017-04-02","2024-12-28","Admin0","Week",119,NA,NA,NA,NA
+"GUINEA","Guinea","2024-01-01","2024-07-31","Admin0","Month",2,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"GUYANA","Guyana","2015-06-14","2024-12-31","Admin0","Week",86500,"South America","Americas","Latin America & Caribbean","South America"
+"HAITI","Haiti","2017-12-31","2022-12-31","Admin0","Week",1998,"North America","Americas","Latin America & Caribbean","Caribbean"
+"HONDURAS","Honduras","2015-01-04","2024-12-31","Admin0","Week",494626,"North America","Americas","Latin America & Caribbean","Central America"
+"HONG KONG",NA,"2015-02-01","2025-03-31","Admin0","Month",44,NA,NA,NA,NA
+"INDONESIA","Indonesia","2015-02-01","2024-10-31","Admin1","Month",1176295,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"ITALY","Italy","2016-01-01","2025-03-31","Admin0","Month",213,"Europe","Europe","Europe & Central Asia","Southern Europe"
+"JAMAICA","Jamaica","2015-01-04","2024-12-31","Admin0","Week",22449,"North America","Americas","Latin America & Caribbean","Caribbean"
+"JAPAN","Japan","2015-01-04","2019-12-31","Admin1","Week",6,"Asia","Asia","East Asia & Pacific","Eastern Asia"
+"KENYA","Kenya","2024-01-01","2025-02-28","Admin0","Month",5971,"Africa","Africa","Sub-Saharan Africa","Eastern Africa"
+"KIRIBATI","Kiribati","2016-01-01","2024-12-28","Admin0","Week",4258,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"LAO PEOPLE'S DEMOCRATIC REPUBLIC","Laos","2015-01-04","2025-03-31","Admin0","Week",152531,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"MACAU",NA,"2016-01-01","2018-12-31","Admin0","Year",46,NA,NA,NA,NA
+"MALDIVES","Maldives","2015-02-01","2025-03-31","Admin0","Month",13741,"Seven seas (open ocean)","Asia","South Asia","Southern Asia"
+"MALI","Mali","2024-01-01","2025-03-31","Admin0","Month",10852,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"MARSHALL ISLANDS","Marshall Islands","2017-04-02","2024-12-28","Admin0","Week",2234,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"MARTINIQUE",NA,"2015-01-04","2024-12-31","Admin0","Week",55443,NA,NA,NA,NA
+"MAURITANIA","Mauritania","2023-01-01","2025-03-31","Admin0","Month",7425,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"MAURITIUS","Mauritius","2023-12-01","2025-03-31","Admin0","Month",10186,"Seven seas (open ocean)","Africa","Sub-Saharan Africa","Eastern Africa"
+"MAYOTTE",NA,"2024-01-01","2024-10-31","Admin0","Month",64,NA,NA,NA,NA
+"MEXICO","Mexico","2015-01-04","2024-12-31","Admin1","Week",457406,"North America","Americas","Latin America & Caribbean","Central America"
+"MICRONESIA (FEDERATED STATES OF)","Federated States of Micronesia","2016-01-01","2024-12-28","Admin0","Week",3410,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"MONTSERRAT",NA,"2015-01-04","2024-12-31","Admin0","Week",35,NA,NA,NA,NA
+"NAURU","Nauru","2016-01-01","2024-12-28","Admin0","Week",3,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"NEW CALEDONIA",NA,"2017-01-01","2024-12-31","Admin0","Week",11071,NA,NA,NA,NA
+"NICARAGUA","Nicaragua","2015-01-04","2024-12-31","Admin1","Week",614289,"North America","Americas","Latin America & Caribbean","Central America"
+"NIGER","Niger","2024-01-01","2025-03-31","Admin0","Month",58,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"NIUE",NA,"2016-01-01","2024-12-28","Admin0","Week",21,NA,NA,NA,NA
+"NORTHERN MARIANA ISLANDS",NA,"2017-04-02","2024-12-28","Admin0","Week",934,NA,NA,NA,NA
+"OMAN","Oman","2015-02-01","2023-12-31","Admin0","Month",5239,"Asia","Asia","Middle East & North Africa","Western Asia"
+"PAKISTAN","Pakistan","2016-01-01","2025-01-31","Admin2","Week",4631,"Asia","Asia","South Asia","Southern Asia"
+"PANAMA","Panama","2015-01-04","2024-12-31","Admin1","Week",33071,"North America","Americas","Latin America & Caribbean","Central America"
+"PAPUA NEW GUINEA","Papua New Guinea","2024-01-28","2024-12-28","Admin0","Week",0,"Oceania","Oceania","East Asia & Pacific","Melanesia"
+"PARAGUAY","Paraguay","2015-01-04","2024-12-31","Admin0","Week",789919,"South America","Americas","Latin America & Caribbean","South America"
+"PERU","Peru","2015-01-04","2024-12-31","Admin2","Week",561831,"South America","Americas","Latin America & Caribbean","South America"
+"PITCAIRN",NA,"2017-04-02","2024-12-28","Admin0","Week",0,NA,NA,NA,NA
+"PUERTO RICO",NA,"2015-01-04","2024-12-31","Admin0","Week",11975,NA,NA,NA,NA
+"REUNION",NA,"2024-01-01","2025-01-31","Admin0","Month",1237,NA,NA,NA,NA
+"SAINT BARTHELEMY",NA,"2015-01-04","2024-12-31","Admin0","Week",2696,NA,NA,NA,NA
+"SAINT KITTS AND NEVIS","Saint Kitts and Nevis","2015-01-04","2024-12-31","Admin0","Week",638,"North America","Americas","Latin America & Caribbean","Caribbean"
+"SAINT LUCIA","Saint Lucia","2015-06-21","2024-12-31","Admin0","Week",2114,"North America","Americas","Latin America & Caribbean","Caribbean"
+"SAINT MARTIN","Somaliland","2015-01-04","2024-12-31","Admin0","Week",5589,"Africa","Africa","Sub-Saharan Africa","Eastern Africa"
+"SAINT MARTIN","Kosovo","2015-01-04","2024-12-31","Admin0","Week",5589,"Europe","Europe","Europe & Central Asia","Southern Europe"
+"SAINT MARTIN","Siachen Glacier","2015-01-04","2024-12-31","Admin0","Week",5589,"Asia","Asia","South Asia","Southern Asia"
+"SAINT VINCENT AND THE GRENADINES","Saint Vincent and the Grenadines","2015-06-21","2024-12-31","Admin0","Week",2309,"North America","Americas","Latin America & Caribbean","Caribbean"
+"SAMOA","Samoa","2017-01-01","2024-12-28","Admin0","Week",14993,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"SAO TOME AND PRINCIPE","São Tomé and Principe","2023-04-01","2025-03-31","Admin0","Month",2847,"Africa","Africa","Sub-Saharan Africa","Middle Africa"
+"SENEGAL","Senegal","2024-01-01","2025-03-31","Admin0","Month",1529,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"SEYCHELLES","Seychelles","2023-01-01","2025-03-31","Admin0","Month",7198,"Seven seas (open ocean)","Africa","Sub-Saharan Africa","Eastern Africa"
+"SINGAPORE","Singapore","2015-01-04","2025-03-31","Admin0","Week",140335,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"SINT MAARTEN",NA,"2015-12-06","2024-12-31","Admin0","Week",148,NA,NA,NA,NA
+"SOLOMON ISLANDS","Solomon Islands","2016-08-14","2024-12-28","Admin1","Week",7840,"Oceania","Oceania","East Asia & Pacific","Melanesia"
+"SPAIN","Spain","2016-01-01","2025-03-31","Admin0","Month",10,"Europe","Europe","Europe & Central Asia","Southern Europe"
+"SRI LANKA","Sri Lanka","2015-01-11","2024-08-31","Admin0","Week",496325,"Asia","Asia","South Asia","Southern Asia"
+"SUDAN","Sudan","2019-07-28","2025-03-31","Admin0","Week",9268,"Africa","Africa","Sub-Saharan Africa","Northern Africa"
+"SURINAME","Suriname","2016-01-01","2024-12-31","Admin0","Week",1176,"South America","Americas","Latin America & Caribbean","South America"
+"TAIWAN","Taiwan","2015-01-04","2024-12-28","Admin2","Week",70854,"Asia","Asia","East Asia & Pacific","Eastern Asia"
+"THAILAND","Thailand","2015-02-01","2025-03-31","Admin1","Month",391831,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"TOGO","Togo","2023-09-01","2025-03-31","Admin0","Month",55,"Africa","Africa","Sub-Saharan Africa","Western Africa"
+"TOKELAU",NA,"2017-04-02","2024-12-28","Admin0","Week",9,NA,NA,NA,NA
+"TONGA","Tonga","2015-01-04","2024-12-28","Admin1","Week",64,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"TRINIDAD AND TOBAGO","Trinidad and Tobago","2015-01-04","2024-12-31","Admin0","Week",2939,"North America","Americas","Latin America & Caribbean","Caribbean"
+"TURKS AND CAICOS ISLANDS",NA,"2015-01-04","2024-12-31","Admin0","Week",1065,NA,NA,NA,NA
+"TUVALU","Tuvalu","2017-04-02","2024-12-28","Admin0","Week",223,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"UNITED REPUBLIC OF TANZANIA","United Republic of Tanzania","2024-01-01","2025-03-31","Admin0","Month",38,"Africa","Africa","Sub-Saharan Africa","Eastern Africa"
+"UNITED STATES OF AMERICA","Northern Mariana Islands","2015-01-04","2024-12-31","Admin1","Week",31,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"UNITED STATES OF AMERICA","United States Virgin Islands","2015-01-04","2024-12-31","Admin1","Week",31,"North America","Americas","Latin America & Caribbean","Caribbean"
+"UNITED STATES OF AMERICA","Guam","2015-01-04","2024-12-31","Admin1","Week",31,"Oceania","Oceania","East Asia & Pacific","Micronesia"
+"UNITED STATES OF AMERICA","American Samoa","2015-01-04","2024-12-31","Admin1","Week",31,"Oceania","Oceania","East Asia & Pacific","Polynesia"
+"UNITED STATES OF AMERICA","Puerto Rico","2015-01-04","2024-12-31","Admin1","Week",31,"North America","Americas","Latin America & Caribbean","Caribbean"
+"UNITED STATES OF AMERICA","United States of America","2015-01-04","2024-12-31","Admin1","Week",31,"North America","Americas","North America","Northern America"
+"URUGUAY","Uruguay","2015-01-04","2024-12-31","Admin0","Week",2543,"South America","Americas","Latin America & Caribbean","South America"
+"VANUATU","Vanuatu","2017-04-02","2024-12-28","Admin0","Week",2986,"Oceania","Oceania","East Asia & Pacific","Melanesia"
+"VENEZUELA","Venezuela","2015-07-19","2023-12-31","Admin0","Week",103132,"South America","Americas","Latin America & Caribbean","South America"
+"VIET NAM","Vietnam","2015-02-01","2025-03-31","Admin0","Week",881135,"Asia","Asia","East Asia & Pacific","South-Eastern Asia"
+"VIRGIN ISLANDS (UK)",NA,"2015-01-04","2024-12-31","Admin0","Week",371,NA,NA,NA,NA
+"VIRGIN ISLANDS (US)",NA,"2015-01-04","2024-12-31","Admin0","Week",200,NA,NA,NA,NA
+"WALLIS AND FUTUNA",NA,"2017-01-01","2024-12-28","Admin0","Week",1649,NA,NA,NA,NA
+"YEMEN","Yemen","2016-01-03","2024-07-27","Admin0","Week",257007,"Asia","Asia","Middle East & North Africa","Western Asia"

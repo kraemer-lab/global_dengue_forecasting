@@ -47,3 +47,13 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# iCloud things
+*.DS_Store
+
+#Custom
+Plots/*
+Data/Americas/Peru/peru_fromcesar.csv
+Data/Americas/Mexico/mexico_fromJohn.csv
+Data/Raw/OpenDengue_Spatial_extract_V1_3.csv
+
