@@ -86,7 +86,13 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
     mutate(Month = as.Date(paste0(Month, "-01")))
   
   total_cases <- sum(df$Cases)
-  admin_units <- paste(unique(df$Region), collapse = ", ")
+  
+  if (length(unique(df$Region)) > 70) {
+    admin_units <- paste0(paste(unique(df$Region)[1:70], collapse = ", "), "...")
+  } else {
+    admin_units <- paste(unique(df$Region), collapse = ", ")
+  }
+
   
   if (unique(df$Spatial_Resolution == "Admin0")) {
     p <- ggplot(df, aes(x = Month, y = Cases)) +
