@@ -13,6 +13,8 @@ library(geobr)
 library(wktmo)
 library(ncdf4)
 library(sjmisc)
+library(glue)
+library(magrittr)
 
 ##### Housekeeping #####
 # Load and process opendengue data as this will be used for many of the countries
@@ -64,7 +66,7 @@ opendengue_to_monthly <- function(countryname, df = opendengue) {
                        Region = a,
                        Month = yearMonth,
                        Cases = round(value),
-                       Spatial_Resolution = unique(region_subset$S_res))
+                       Spatial_Resolution = unique(region_subset$S_res)[!is.na(unique(region_subset$S_res))])
     
     monthlydf <- rbind(monthlydf, region_monthly)
   }
@@ -83,13 +85,30 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
   df <- df %>%
     mutate(Month = as.Date(paste0(Month, "-01")))
   
-
+  total_cases <- sum(df$Cases)
+  admin_units <- paste(unique(df$Region), collapse = ", ")
+  
   if (unique(df$Spatial_Resolution == "Admin0")) {
     p <- ggplot(df, aes(x = Month, y = Cases)) +
       geom_bar(fill = "slateblue", stat = "identity")
+    
+    info_lines <- c(
+      "## Summary",
+      "",
+      glue("- **Spatial Resolution:** Admin 0"),
+      glue("- **Total Cases:** {total_cases}")
+    )
   } else {
     p <- ggplot(df, aes(x = Month, y = Cases)) +
       geom_bar(aes(fill = Region), col = NA, position = "stack", stat = "identity", show.legend = F)
+    spat_res <- unique(df$Spatial_Resolution)[unique(df$Spatial_Resolution) != "Admin 0"]
+    info_lines <- c(
+      "## Summary",
+      "",
+      glue("- **Spatial Resolution:** {spat_res}"),
+      glue("- **Total Cases:** {total_cases}"),
+      glue("- **Region Names:** {spat_res}")
+    )
   }
   
   png(filename = paste0(out_dir, "/epi_plot.png"), width = 7, height = 5, units = "in", res = 150)
@@ -107,13 +126,17 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
   }
   summary_txt <- paste(capture.output(utils::str(df, give.attr = FALSE)), collapse = "\n")
   
+
+  
   readme_lines <- c(
     title_line,
     paste0("**Generated:** ", now),
     "",
+    info_lines,
+    "",
     "## Plot",
     "",
-    paste0("![](", paste0(out_dir, "epi_plot.png"), ")"),
+    paste0("![](", paste0("epi_plot.png"), ")"),
     "",
     "## Sample rows",
     "",
@@ -152,10 +175,14 @@ make_country_readme(dominican_republic_monthly, "Dominican Republic", "Data/Afri
 ##### Puerto Rico #####
 puerto_rico_monthly <- opendengue_to_monthly("PUERTO RICO")
 write.csv(puerto_rico_monthly, "Data/Africa_and_Small_Islands/Puerto_Rico/epi_cases.csv", row.names = F)
+make_country_readme(puerto_rico_monthly, "Puerto Rico", "Data/Africa_and_Small_Islands/Puerto_Rico/")
+
 
 ##### Saint Barthelemy #####
 st_barthelemy_monthly <- opendengue_to_monthly("SAINT BARTHELEMY")
 write.csv(st_barthelemy_monthly, "Data/Africa_and_Small_Islands/St_Barthelemy/epi_cases.csv", row.names = F)
+make_country_readme(st_barthelemy_monthly, "St Barthelemy", "Data/Africa_and_Small_Islands/St_Barthelemy/")
+
 
 ##### Saint Martin #####
 st_martin_monthly <- opendengue_to_monthly("SAINT MARTIN")
