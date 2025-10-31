@@ -107,7 +107,7 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
       "",
       glue("- **Spatial Resolution:** {spat_res}"),
       glue("- **Total Cases:** {total_cases}"),
-      glue("- **Region Names:** {spat_res}")
+      glue("- **Region Names:** {admin_units}")
     )
   }
   
