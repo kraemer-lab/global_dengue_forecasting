@@ -1,0 +1,18 @@
+[project]
+name = "2025-dengue-hackathon"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "cdsapi>=0.7.7",
+    "fire>=0.7.1",
+    "geoglue",
+    "metpy>=1.7.1",
+]
+
+[tool.uv.sources]
+geoglue = { git = "https://github.com/kraemer-lab/geoglue" }
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+]
