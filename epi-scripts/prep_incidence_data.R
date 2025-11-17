@@ -18,7 +18,7 @@ library(magrittr)
 
 ##### Housekeeping #####
 # Load and process opendengue data as this will be used for many of the countries
-opendengue <- read.csv("Data/Raw/OpenDengue_Spatial_extract_V1_3.csv") %>%
+opendengue <- read.csv("epi-data/Raw/OpenDengue_Spatial_extract_V1_3.csv") %>%
   dplyr::group_by(adm_0_name) %>%
   dplyr::mutate(calendar_start_date = as.Date(calendar_start_date),
                 calendar_end_date = as.Date(calendar_end_date)) %>%
@@ -174,33 +174,33 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
 
 ##### Dominican Republic #####
 dominican_republic_monthly <- opendengue_to_monthly("DOMINICAN REPUBLIC")
-write.csv(dominican_republic_monthly, "Data/Africa_and_Small_Islands/Dominican_Republic/epi_cases.csv", row.names = F)
-make_country_readme(dominican_republic_monthly, "Dominican Republic", "Data/Africa_and_Small_Islands/Dominican_Republic/")
+write.csv(dominican_republic_monthly, "epi-data/Africa_and_Small_Islands/Dominican_Republic/epi_cases.csv", row.names = F)
+make_country_readme(dominican_republic_monthly, "Dominican Republic", "epi-data/Africa_and_Small_Islands/Dominican_Republic/")
 
 ##### Puerto Rico #####
 puerto_rico_monthly <- opendengue_to_monthly("PUERTO RICO")
-write.csv(puerto_rico_monthly, "Data/Africa_and_Small_Islands/Puerto_Rico/epi_cases.csv", row.names = F)
-make_country_readme(puerto_rico_monthly, "Puerto Rico", "Data/Africa_and_Small_Islands/Puerto_Rico/")
+write.csv(puerto_rico_monthly, "epi-data/Africa_and_Small_Islands/Puerto_Rico/epi_cases.csv", row.names = F)
+make_country_readme(puerto_rico_monthly, "Puerto Rico", "epi-data/Africa_and_Small_Islands/Puerto_Rico/")
 
 ##### Saint Barthelemy #####
 st_barthelemy_monthly <- opendengue_to_monthly("SAINT BARTHELEMY")
-write.csv(st_barthelemy_monthly, "Data/Africa_and_Small_Islands/St_Barthelemy/epi_cases.csv", row.names = F)
-make_country_readme(st_barthelemy_monthly, "St Barthelemy", "Data/Africa_and_Small_Islands/St_Barthelemy/")
+write.csv(st_barthelemy_monthly, "epi-data/Africa_and_Small_Islands/St_Barthelemy/epi_cases.csv", row.names = F)
+make_country_readme(st_barthelemy_monthly, "St Barthelemy", "epi-data/Africa_and_Small_Islands/St_Barthelemy/")
 
 ##### Saint Martin #####
 st_martin_monthly <- opendengue_to_monthly("SAINT MARTIN")
-write.csv(st_martin_monthly, "Data/Africa_and_Small_Islands/St_Martin/epi_cases.csv", row.names = F)
-make_country_readme(st_martin_monthly, "St Martin", "Data/Africa_and_Small_Islands/St_Martin/")
+write.csv(st_martin_monthly, "epi-data/Africa_and_Small_Islands/St_Martin/epi_cases.csv", row.names = F)
+make_country_readme(st_martin_monthly, "St Martin", "epi-data/Africa_and_Small_Islands/St_Martin/")
 
 ##### Grenada #####
 grenada_monthly <- opendengue_to_monthly("GRENADA")
-write.csv(grenada_monthly, "Data/Africa_and_Small_Islands/Grenada/epi_cases.csv", row.names = F)
-make_country_readme(grenada_monthly, "Grenada", "Data/Africa_and_Small_Islands/Grenada/")
+write.csv(grenada_monthly, "epi-data/Africa_and_Small_Islands/Grenada/epi_cases.csv", row.names = F)
+make_country_readme(grenada_monthly, "Grenada", "epi-data/Africa_and_Small_Islands/Grenada/")
 
 ##### Barbados #####
 barbados_monthly <- opendengue_to_monthly("BARBADOS")
-write.csv(barbados_monthly, "Data/Africa_and_Small_Islands/Barbados/epi_cases.csv", row.names = F)
-make_country_readme(barbados_monthly, "Barbados", "Data/Africa_and_Small_Islands/Barbados/")
+write.csv(barbados_monthly, "epi-data/Africa_and_Small_Islands/Barbados/epi_cases.csv", row.names = F)
+make_country_readme(barbados_monthly, "Barbados", "epi-data/Africa_and_Small_Islands/Barbados/")
 
   
 ###############################################################################
@@ -215,8 +215,8 @@ indonesia_monthly <- opendengue %>%
                 Cases = dengue_total,
                 Spatial_Resolution = "Admin 1") %>%
   dplyr::select(Country, Region, Month, Cases, Spatial_Resolution)
-write.csv(indonesia_monthly, "Data/Asia/Indonesia/epi_cases.csv", row.names = F)
-make_country_readme(indonesia_monthly, "Indonesia", "Data/Asia/Indonesia/")
+write.csv(indonesia_monthly, "epi-data/Asia/Indonesia/epi_cases.csv", row.names = F)
+make_country_readme(indonesia_monthly, "Indonesia", "epi-data/Asia/Indonesia/")
 
 ###############################################################################
 ##### AMERICAS
@@ -235,45 +235,45 @@ make_country_readme(indonesia_monthly, "Indonesia", "Data/Asia/Indonesia/")
 #
 # for (m in municipalities$code_muni) {
 #   print(m)
-#   download.file(url = paste0("https://info.dengue.mat.br/api/alertcity?geocode=", as.character(m), "&disease=dengue&format=csv&ew_start=1&ew_end=53&ey_start=2015&ey_end=2025"), destfile = "Data/Brazil/file.csv")
-#   municipalitytable <- read.csv("Data/Brazil/file.csv") %>%
+#   download.file(url = paste0("https://info.dengue.mat.br/api/alertcity?geocode=", as.character(m), "&disease=dengue&format=csv&ew_start=1&ew_end=53&ey_start=2015&ey_end=2025"), destfile = "epi-data/Brazil/file.csv")
+#   municipalitytable <- read.csv("epi-data/Brazil/file.csv") %>%
 #     dplyr::transmute(Municipality = m,
 #                      Cases = casos_est,
 #                      Date = as.Date(data_iniSE))
 #   brazil_infodengue <- rbind(brazil_infodengue, municipalitytable)
 # }
 #
-# write.csv(brazil_infodengue, "Data/brazil_infodengue.csv", row.names = F)
+# write.csv(brazil_infodengue, "epi-data/brazil_infodengue.csv", row.names = F)
 # brazil_infodengue <- brazil_infodengue %>%
 #   dplyr::mutate(Municipality = as.character(Municipality))
 
 # Convert infodengue to monthly
-brazil_infodengue <- read.csv("Data/Americas/Brazil/brazil_infodengue.csv") %>%
+brazil_infodengue <- read.csv("epi-data/Americas/Brazil/brazil_infodengue.csv") %>%
   dplyr::mutate(Country = "BRAZIL",
                 Date = as.Date(Date) - 7) %>%
   dplyr::rename(full_name = Municipality, calendar_start_date = Date, dengue_total = Cases)
 
 brazil_monthly <- opendengue_to_monthly("BRAZIL", df = brazil_infodengue) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2")
-write.csv(brazil_monthly, "Data/Americas/Brazil/epi_cases.csv", row.names = F)
-make_country_readme(brazil_monthly, "Brazil", "Data/Americas/Brazil/")
+write.csv(brazil_monthly, "epi-data/Americas/Brazil/epi_cases.csv", row.names = F)
+make_country_readme(brazil_monthly, "Brazil", "epi-data/Americas/Brazil/")
 
 #Fine for now but flagging that with this method we do lose cases due to weeks where some municipalities don't report, afaik
 #Actually by making NA = 0, I don't think we lose cases anymore but that opens a different can of worms
 
 ##### El Salvador #####
 el_salvador_monthly <- opendengue_to_monthly("EL SALVADOR")
-write.csv(el_salvador_monthly, "Data/Americas/El_Salvador/epi_cases.csv", row.names = F)
-make_country_readme(el_salvador_monthly, "El Salvador", "Data/Americas/El_Salvador/")
+write.csv(el_salvador_monthly, "epi-data/Americas/El_Salvador/epi_cases.csv", row.names = F)
+make_country_readme(el_salvador_monthly, "El Salvador", "epi-data/Americas/El_Salvador/")
 
 ##### Costa Rica #####
 costa_rica_monthly <- opendengue_to_monthly("COSTA RICA")
 #costa rica has interesting double peaks, not sure why that is
-write.csv(costa_rica_monthly, "Data/Americas/Costa_Rica/epi_cases.csv", row.names = F)
-make_country_readme(costa_rica_monthly, "Costa Rica", "Data/Americas/Costa_Rica/")
+write.csv(costa_rica_monthly, "epi-data/Americas/Costa_Rica/epi_cases.csv", row.names = F)
+make_country_readme(costa_rica_monthly, "Costa Rica", "epi-data/Americas/Costa_Rica/")
 
 ##### Peru #####
-peru_fromCesar <- read.csv("Data/Americas/Peru/peru_fromcesar.csv") %>%
+peru_fromCesar <- read.csv("epi-data/Americas/Peru/peru_fromcesar.csv") %>%
   dplyr::filter(ano >= 2015) %>%
   dplyr::group_by(departamento, provincia, distrito, ano, semana) %>%
   dplyr::mutate(dengue_total = n()) %>%
@@ -285,7 +285,7 @@ peru_fromCesar <- read.csv("Data/Americas/Peru/peru_fromcesar.csv") %>%
   dplyr::ungroup()
 
 #above is admin3, but due to NAs you end up with madness - trying admin2
-peru_fromCesar <- read.csv("Data/Americas/Peru/peru_fromcesar.csv") %>%
+peru_fromCesar <- read.csv("epi-data/Americas/Peru/peru_fromcesar.csv") %>%
   dplyr::filter(ano >= 2015) %>%
   dplyr::group_by(departamento, provincia, ano, semana) %>%
   dplyr::mutate(dengue_total = n()) %>%
@@ -326,17 +326,17 @@ for (a in adminlevels) {
 
 peru_monthly <- peru_monthly %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2")
-write.csv(peru_monthly, "Data/Americas/Peru/epi_cases.csv", row.names = F)
-make_country_readme(peru_monthly, "Peru", "Data/Americas/Peru/")
+write.csv(peru_monthly, "epi-data/Americas/Peru/epi_cases.csv", row.names = F)
+make_country_readme(peru_monthly, "Peru", "epi-data/Americas/Peru/")
 
 
 ##### Mexico #####
-mexico_gob_raw <- rbind(read.csv("Data/Americas/Mexico/dengue_abierto_2025.csv"),
-                        read.csv("Data/Americas/Mexico/dengue_abierto_2024.csv"),
-                        read.csv("Data/Americas/Mexico/dengue_abierto_2023.csv"),
-                        read.csv("Data/Americas/Mexico/dengue_abierto_2022.csv"),
-                        read.csv("Data/Americas/Mexico/dengue_abierto_2021.csv"),
-                        read.csv("Data/Americas/Mexico/dengue_abierto_2020.csv")) %>%
+mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2024.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2023.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2022.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2021.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2020.csv")) %>%
   dplyr::group_by(ENTIDAD_UM_NOTIF, MUNICIPIO_UM_NOTIF, FECHA_SIGN_SINTOMAS) %>%
   dplyr::mutate(Cases = n(),
                 Municipality = paste0(ENTIDAD_UM_NOTIF, "_", MUNICIPIO_UM_NOTIF)) %>%
@@ -354,8 +354,8 @@ mexico_gob_raw <- rbind(read.csv("Data/Americas/Mexico/dengue_abierto_2025.csv")
   dplyr::distinct()
 
 
-mexico_ncdf_fromJohn <- nc_open("Data/Americas/Mexico/cases_2015_2020.nc")
-mexico_fromJohn <- read.csv("Data/Americas/Mexico/mexico_fromJohn.csv") %>%
+mexico_ncdf_fromJohn <- nc_open("epi-data/Americas/Mexico/cases_2015_2020.nc")
+mexico_fromJohn <- read.csv("epi-data/Americas/Mexico/mexico_fromJohn.csv") %>%
   dplyr::mutate(Date = as.Date(parse_date_time(FECHA_SIGN_SINTOMAS,
                                                orders = c("Y-m-d", "d/m/Y")))) %>%
   dplyr::mutate(Month = format(Date, "%Y-%m")) %>%
@@ -370,4 +370,4 @@ mexico_fromJohn <- read.csv("Data/Americas/Mexico/mexico_fromJohn.csv") %>%
 mexico_monthly_temporary <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2") %>%
   dplyr::rename(Region = Municipality) #This needs much further investigation but just for the moment
-make_country_readme(mexico_monthly_temporary, "Mexico", "Data/Americas/Mexico/")
+make_country_readme(mexico_monthly_temporary, "Mexico", "epi-data/Americas/Mexico/")
