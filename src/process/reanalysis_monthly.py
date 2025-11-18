@@ -14,12 +14,12 @@ data = Path(os.getenv("DENGUE_HACKATHON_DATA", "data"))
 (data / "processed").mkdir(exist_ok=True)
 
 
-def input_path(start_year: int, end_year: int):
+def input_path(start_year: int, end_year: int) -> Path:
     return data / "raw" / f"WLD-{start_year}-{end_year}-reanalysis_monthly.grib"
 
 
-def output_path(start_year: int, end_year: int):
-    return data / "processed" / f"WLD-{start_year}-{end_year}-reanalysis_monthly.nc"
+def output_path(year: int) -> Path:
+    return data / "processed" / f"WLD-{year}-reanalysis_monthly.nc"
 
 
 def process(start_year: int, end_year: int | None = None):
@@ -38,9 +38,12 @@ def process(start_year: int, end_year: int | None = None):
     rh.attrs = geoglue.attrs.relative_humidity
 
     ds = instant[["t2m"]].assign(tp=accum.tp, rh=rh)
-    output = output_path(start_year, end_year)
-    ds.to_netcdf(output)
-    print(output)
+    outputs = []
+    for year, ds_y in ds.groupby("time.year"):
+        opath = output_path(year)
+        ds_y.to_netcdf(opath)
+        outputs.append(opath)
+    print("\n".join(map(str, outputs)))
 
 
 if __name__ == "__main__":
