@@ -1,5 +1,6 @@
 raster = "data/BRA-$year-$dataset.nc"
 shapefile = "data/geometry/BR_Municipos_2023.shp"
+shapefile_id = "CD_MUN"
 weights = "data/worldpop/bra_pop_${year}_UC_1km_R2024B_UA_v1.tif"
 operation = "area_weighted_sum"
 resample = "remapdis"
