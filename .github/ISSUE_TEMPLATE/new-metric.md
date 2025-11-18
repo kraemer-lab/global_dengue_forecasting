@@ -17,12 +17,12 @@ assignees: ''
 - **Temporal Resolution (source)**: hourly / daily / weekly / monthly
 - **Temporal Resolution (output)**: if different from source resolution
 - **Spatial Resolution**:
-
-For climate data, a collection of variables from one data source should be considered one metric.
+- **Resampling**: Resampling to population grid (`remapbil`, `remapdis` or `off`)
+- **Zonal statistics**: `weighted_mean` or `area_weighted_sum`
 
 #### cdsapi
 
-Remove this section if not applicable
+<!-- Remove this section if not applicable -->
 
 ```
 cdsapi request code here
