@@ -1,0 +1,7 @@
+raster = "data/country/BRA-$year-$dataset.nc"
+shapefile = "data/geometry/BR_Municipios_2023.shp"
+shapefile_id = "CD_MUN"
+weights = "data/worldpop/bra_pop_${year}_UC_1km_R2024B_UA_v1.tif"
+operation = "weighted_mean(coverage_weight=area_spherical_km2,default_value=0,default_weight=0)"
+output = "output/zonalstats/BRA-2-$year-$dataset.zs.nc"
+resample = "remapbil"
