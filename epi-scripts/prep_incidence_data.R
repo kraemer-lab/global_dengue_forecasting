@@ -180,8 +180,9 @@ st_write(indonesia_adm1, file.path(out_dir, "indonesia_adm1.shp"), delete_layer 
 thailand_adm1 <- adm1_all %>% filter(admin == "Thailand")
 st_write(thailand_adm1, file.path(out_dir, "thailand_adm1.shp"), delete_layer = TRUE)
 
-sri_adm2 <- geoboundaries::geoboundaries("Sri Lanka", admin_level = "ADM2")
-st_write(sri_adm2, file.path(out_dir, "sri_lanka_adm2.shp"), delete_layer = TRUE)
+stmartin_adm1 <- adm1_all %>% filter(admin == "Saint Martin")
+st_write(stmartin_adm1, file.path(out_dir, "saintmartin_adm1.shp"), delete_layer = TRUE)
+
 
 gadm_names <- c("Saint Martin", "Saint-Martin", "Saint Martin (French part)", "Saint Martin (FR)")
 gadm_sf <- NULL
