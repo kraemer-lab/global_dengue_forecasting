@@ -76,6 +76,9 @@ opendengue_to_monthly <- function(countryname, df = opendengue) {
       dplyr::mutate(Region = str_remove(Region, paste0(countryname, ", ")))
   }
   
+  p <- ggplot(monthlydf, aes(x = Month, y = Cases)) +
+    geom_bar(aes(fill = Region), position = "stack", stat = "identity", show.legend = F)
+  print(p)
   
   return(monthlydf)
 }
@@ -165,7 +168,38 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
   invisible(list(readme = readme_path, plot = paste0(out_dir, "/epi_plot.png")))
 }
 
+###############################################################################
+##### GET SHAPEFILES
+###############################################################################
+out_dir <- "data/geometry"
 
+adm1_all <- ne_states(returnclass = "sf") 
+indonesia_adm1 <- adm1_all %>% filter(admin == "Indonesia")
+st_write(indonesia_adm1, file.path(out_dir, "indonesia_adm1.shp"), delete_layer = TRUE)
+
+thailand_adm1 <- adm1_all %>% filter(admin == "Thailand")
+st_write(thailand_adm1, file.path(out_dir, "thailand_adm1.shp"), delete_layer = TRUE)
+
+sri_adm2 <- geoboundaries::geoboundaries("Sri Lanka", admin_level = "ADM2")
+st_write(sri_adm2, file.path(out_dir, "sri_lanka_adm2.shp"), delete_layer = TRUE)
+
+gadm_names <- c("Saint Martin", "Saint-Martin", "Saint Martin (French part)", "Saint Martin (FR)")
+gadm_sf <- NULL
+for (nm in gadm_names) {
+  message("Attempting: ", nm)
+  try({
+    candidate <- geodata::gadm(country = nm, level = 0, path = out_dir, sf = TRUE)
+    if (!is.null(candidate) && nrow(candidate) > 0) {
+      gadm_sf <- candidate
+      break
+    }
+  }, silent = TRUE)
+}
+if (is.null(gadm_sf)) {
+  warning("Failed to download Saint Martin from GADM automatically. Try checking the exact country name in GADM or download manually from https://gadm.org/ and then read it with sf::st_read().")
+} else {
+  st_write(gadm_sf, file.path(out_dir, "saint_martin_gadm_level0.shp"), delete_layer = TRUE)
+}
 
 
 ###############################################################################
@@ -339,7 +373,7 @@ mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.c
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2020.csv")) %>%
   dplyr::group_by(ENTIDAD_UM_NOTIF, MUNICIPIO_UM_NOTIF, FECHA_SIGN_SINTOMAS) %>%
   dplyr::mutate(Cases = n(),
-                Municipality = paste0(ENTIDAD_UM_NOTIF, "_", MUNICIPIO_UM_NOTIF)) %>%
+                Municipality = paste0(ENTIDAD_UM_NOTIF, MUNICIPIO_UM_NOTIF)) %>%
   dplyr::ungroup() %>%
   dplyr::select(FECHA_SIGN_SINTOMAS, Municipality, Cases) %>%
   dplyr::distinct() %>%
@@ -369,5 +403,6 @@ mexico_fromJohn <- read.csv("epi-data/Americas/Mexico/mexico_fromJohn.csv") %>%
 
 mexico_monthly_temporary <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2") %>%
-  dplyr::rename(Region = Municipality) #This needs much further investigation but just for the moment
+  dplyr::rename(Region = Municipality) %>% #This needs much further investigation but just for the moment
+  dplyr::mutate(Month_For_Plotting = as.Date(paste0(Month, "-01")))
 make_country_readme(mexico_monthly_temporary, "Mexico", "epi-data/Americas/Mexico/")
