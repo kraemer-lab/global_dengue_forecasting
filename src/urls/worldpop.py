@@ -6,14 +6,14 @@ Actual data download is in src/raw/worldpop.sh
 import os
 from pathlib import Path
 
-worldpop_base_url = "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2024B"
+worldpop_base_url = "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A"
 
 data = Path(os.getenv("DENGUE_HACKATHON_DATA", "data"))
 (data / "urls").mkdir(exist_ok=True)
 
 
 def worldpop_url(iso3: str, year: int) -> str:
-    return f"{worldpop_base_url}/{year}/{iso3}/v1/1km_ua/unconstrained/{iso3.lower()}_pop_{year}_UC_1km_R2024B_UA_v1.tif"
+    return f"{worldpop_base_url}/{year}/{iso3}/v1/1km_ua/constrained/{iso3.lower()}_pop_{year}_CN_1km_R2025A_UA_v1.tif"
 
 
 def get_countries():
