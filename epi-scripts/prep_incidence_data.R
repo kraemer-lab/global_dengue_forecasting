@@ -184,24 +184,6 @@ stmartin_adm1 <- adm1_all %>% filter(admin == "Saint Martin")
 st_write(stmartin_adm1, file.path(out_dir, "saintmartin_adm1.shp"), delete_layer = TRUE)
 
 
-gadm_names <- c("Saint Martin", "Saint-Martin", "Saint Martin (French part)", "Saint Martin (FR)")
-gadm_sf <- NULL
-for (nm in gadm_names) {
-  message("Attempting: ", nm)
-  try({
-    candidate <- geodata::gadm(country = nm, level = 0, path = out_dir, sf = TRUE)
-    if (!is.null(candidate) && nrow(candidate) > 0) {
-      gadm_sf <- candidate
-      break
-    }
-  }, silent = TRUE)
-}
-if (is.null(gadm_sf)) {
-  warning("Failed to download Saint Martin from GADM automatically. Try checking the exact country name in GADM or download manually from https://gadm.org/ and then read it with sf::st_read().")
-} else {
-  st_write(gadm_sf, file.path(out_dir, "saint_martin_gadm_level0.shp"), delete_layer = TRUE)
-}
-
 
 ###############################################################################
 ##### AFRICA AND SMALL ISLANDS
