@@ -1,0 +1,32 @@
+[operation]
+area_weighted_mean = "area_weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)"
+
+[region]
+# Dominican Republic
+DOM = { file = "data/geometry/gadm41_DOM_0.shp", pk = "GID_0" }
+# Puerto Rico
+PRI = { file = "data/geometry/gadm41_PRI_0.shp", pk = "GID_0" }
+# Saint Barthelemy
+BLM = { file = "data/geometry/gadm41_BLM_0.shp", pk = "GID_0" }
+# Saint Martin (French part)
+MAF = { file = "data/geometry/saintmartin_adm1.shp", pk = "adm0_a3" }
+# Grenada
+GRD = { file = "data/geometry/gadm41_GRD_0.shp", pk = "GID_0" }
+# Barbados
+BRB = { file = "data/geometry/gadm41_BRB_0.shp", pk = "GID_0" }
+# Brazil
+BRA = { file = "data/geometry/BR_Municipios-2023.shp", pk = "CD_MUN" }
+# El Salvador
+SLV = { file = "data/geometry/gadm41_SLV_0.shp", pk = "GID_0" }
+# Mexico
+MEX = { file = "data/geometry/gadm41_MEX_2.shp", pk = "GID_2" }
+# Peru
+PER = { file = "data/geometry/per_admbnda_adm2_ign_20200714.shp", pk = "ADM2_PCODE" }
+# Costa Rica
+CRI = { file = "data/geometry/gadm41_CRI_0.shp", pk = "GID_0" }
+# Singapore
+SGP = { file = "data/geometry/gadm41_SGP_0.shp", pk = "GID_0" }
+# Thailand
+THA = { file = "data/geometry/thailand_adm1.shp", pk = "adm1_code" }
+# Sri Lanka
+LKA = { file = "data/geometry/srilanka-LKA-ADM2.shp", pk = "shapeID" }
