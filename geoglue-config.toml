@@ -15,7 +15,7 @@ GRD = { file = "data/geometry/gadm41_GRD_0.shp", pk = "GID_0" }
 # Barbados
 BRB = { file = "data/geometry/gadm41_BRB_0.shp", pk = "GID_0" }
 # Brazil
-BRA = { file = "data/geometry/BR_Municipios-2023.shp", pk = "CD_MUN" }
+BRA = { file = "data/geometry/BR_Municipios_2023.shp", pk = "CD_MUN" }
 # El Salvador
 SLV = { file = "data/geometry/gadm41_SLV_0.shp", pk = "GID_0" }
 # Mexico
