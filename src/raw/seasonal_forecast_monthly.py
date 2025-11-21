@@ -1,17 +1,26 @@
 import os
 import fire
 import cdsapi
+import datetime
 from pathlib import Path
 
 data = Path(os.getenv("DENGUE_HACKATHON_DATA", "data"))
 (data / "raw").mkdir(exist_ok=True)
 
+def get_today() -> datetime.date:
+    return datetime.datetime.now(datetime.timezone.utc).date()
 
 def output_path(year: int):
     return data / "raw" / f"WLD-{year}-seasonal_forecast_monthly.grib"
 
 
 def download(year: int):
+    today = get_today()
+    last_month = today.month - 1 if today.year == year else 12
+    if last_month == 0:
+        print("No data available for this year yet, check back later.")
+        raise SystemExit(1)
+    month_array = [f"{m:02d}" for m in range(1, last_month + 1)]
     dataset = "seasonal-monthly-single-levels"
     # fmt: off
     request = {
@@ -26,12 +35,7 @@ def download(year: int):
         ],
         "product_type": ["monthly_mean"],
         "year": [str(year)],
-        "month": [
-            "01", "02", "03",
-            "04", "05", "06",
-            "07", "08", "09",
-            "10", "11", "12"
-        ],
+        "month": month_array,
         "leadtime_month": [
             "1",
             "2",
