@@ -1,0 +1,4 @@
+cdsapi>=0.7.7
+fire>=0.7.1
+metpy>=1.7.1
+geoglue @ git+https://github.com/kraemer-lab/geoglue@main
