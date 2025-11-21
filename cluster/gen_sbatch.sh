@@ -65,6 +65,7 @@ else
 fi
 
 cat > "$SCRIPT" << EOF
+#!/bin/bash
 #SBATCH --partition=short
 #SBATCH --job-name=$ISO3-$YEAR-$DATASET
 #SBATCH --time=$TIME
