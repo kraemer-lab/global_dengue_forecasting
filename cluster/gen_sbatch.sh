@@ -5,7 +5,7 @@
 usage() {
     cat <<EOF
 Usage:
-  gen_sbatch.sh ISO3 YEAR DATASET [--resampling remapbil|remapdis|off] [--operation OPERATION]
+  gen_sbatch.sh ISO3 YEAR DATASET [--resample remapbil|remapdis|off] [--operation OPERATION]
 
 Positional arguments:
   ISO3          Three–letter country code
@@ -13,13 +13,13 @@ Positional arguments:
   DATASET       Dataset name
 
 Optional arguments:
-  --resampling  Resampling method: remapbil | remapdis | off
+  --resample    Resampling method: remapbil | remapdis | off
   --operation   Operation name, default=weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)
 EOF
 }
 
 # ---- Defaults ----
-resampling="remapbil"
+resample="remapbil"
 operation="weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)"
 
 # Positional
@@ -38,8 +38,8 @@ shift 3
 # Options
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --resampling)
-            resampling="$2"
+        --resample)
+            resample="$2"
             shift 2
             ;;
         --operation)
@@ -77,7 +77,7 @@ geoglue zonalstats data/country/$ISO3-$YEAR-$DATASET.nc $ISO3 \\
   --weights data/worldpop/${ISO3_lower}_pop_${YEAR}_CN_1km_R2025A_UA_v1.tif \\
   --operation "$operation" \\
   --output output/zonalstats/$ISO3-$YEAR-$DATASET.zs.nc \\
-  --resampling $resampling
+  --resample $resample
 popd > /dev/null
 EOF
 echo "$SCRIPT"
