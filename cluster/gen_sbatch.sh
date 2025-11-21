@@ -32,6 +32,7 @@ ISO3="$(echo $1 | tr [:lower:] [:upper:])"
 ISO3_lower="$(echo $ISO3 | tr [:upper:] [:lower:])"
 YEAR=$2
 DATASET=$3
+SCRIPT="jobs/$ISO3-$YEAR-$DATASET.sh"
 shift 3
 
 # Options
@@ -58,25 +59,25 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$DATASET" = seasonal_forecast_monthly* ]]; then
-    TIME=02:00:00
+    TIME=03:00:00
 else
     TIME=01:00:00
 fi
 
-cat << EOF
+cat > "$SCRIPT" << EOF
 #SBATCH --partition=short
 #SBATCH --job-name=$ISO3-$YEAR-$DATASET
 #SBATCH --time=$TIME
 
-module load CDO
-module load Python/3.11
+module load CDO/2.2.2-gompi-2023b Python/3.11.5-GCCcore-13.2.0
 
 source ~/geoglue-venv/bin/activate
 pushd "$CLUSTER_DATA/global_dengue_forecasting" > /dev/null
 geoglue zonalstats data/country/$ISO3-$YEAR-$DATASET.nc $ISO3 \\
-  --weights data/worldpop/${ISO3_lower}_pop.nc \\
+  --weights data/worldpop/${ISO3_lower}_pop_${YEAR}_CN_1km_R2025A_UA_v1.tif \\
   --operation "$operation" \\
   --output output/zonalstats/$ISO3-$YEAR-$DATASET.zs.nc \\
   --resampling $resampling
 popd > /dev/null
 EOF
+echo "$SCRIPT"
