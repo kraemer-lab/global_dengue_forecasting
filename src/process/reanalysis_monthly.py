@@ -27,17 +27,23 @@ def process(start_year: int, end_year: int | None = None):
     file = input_path(start_year, end_year)
     instant = fix_lonlat(
         xr.open_dataset(file, engine="cfgrib", filter_by_keys={"stepType": "avgua"})
-    )
-    accum = fix_lonlat(
-        xr.open_dataset(file, engine="cfgrib", filter_by_keys={"stepType": "avgad"})
+    ).drop_vars(["number", "step", "surface", "valid_time"])
+    # drop extra variables, and assign instant's time coordinate as accum is shifted
+    accum = (
+        fix_lonlat(
+            xr.open_dataset(file, engine="cfgrib", filter_by_keys={"stepType": "avgad"})
+        )
+        .drop_vars(["number", "step", "surface", "valid_time"])
+        .assign_coords({"time": instant.time})
     )
 
     rh = mp.relative_humidity_from_dewpoint(
         instant.t2m * units.kelvin, instant.d2m * units.kelvin
     ).clip(0, 1)
+    rh.name = "rh"
     rh.attrs = geoglue.attrs.relative_humidity
 
-    ds = instant[["t2m"]].assign(tp=accum.tp, rh=rh)
+    ds = xr.merge([instant.t2m, rh, accum.tp])
     outputs = []
     for year, ds_y in ds.groupby("time.year"):
         opath = output_path(year)
