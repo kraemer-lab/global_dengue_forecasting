@@ -9,7 +9,6 @@ SLV El Salvador
 MEX Mexico
 PER Peru
 CRI Costa Rica
-IDN Indonesia
 SGP Singapore
 THA Thailand
 LKA Sri Lanka
