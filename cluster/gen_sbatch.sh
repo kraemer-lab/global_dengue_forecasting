@@ -68,6 +68,7 @@ cat > "$SCRIPT" << EOF
 #!/bin/bash
 #SBATCH --partition=short
 #SBATCH --job-name=$ISO3-$YEAR-$DATASET
+#SBATCH --output=out/$ISO3-$YEAR-$DATASET.out
 #SBATCH --time=$TIME
 
 module load CDO/2.2.2-gompi-2023b Python/3.11.5-GCCcore-13.2.0
