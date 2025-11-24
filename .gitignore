@@ -5,6 +5,7 @@
 # data
 data/
 output/
+jobs/
 
 # keep geometry
 !data/geometry/
