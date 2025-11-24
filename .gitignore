@@ -2,6 +2,23 @@
 .Rhistory
 .Rapp.history
 
+# data
+data/
+output/
+
+# keep geometry
+!data/geometry/
+
+# NetCDF files
+*.nc
+# shapefiles
+*.cpg
+*.dbf
+*.prj
+*.shp
+*.shx
+
+
 # Session Data files
 .RData
 .RDataTmp
