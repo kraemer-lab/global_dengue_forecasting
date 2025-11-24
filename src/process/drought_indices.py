@@ -18,6 +18,13 @@ raw = data / "raw"
 (data / "processed").mkdir(exist_ok=True)
 now = datetime.datetime.now(datetime.timezone.utc)
 
+# 99% of values should be in this range
+# This is to avoid -inf propagating as NaN in zonal statistics
+# This clip is used by other Python packages such as climate_indices:
+# https://github.com/monocongo/climate_indices/blob/master/src/climate_indices/indices.py
+MIN_SPEI = -3.09
+MAX_SPEI = 3.09
+
 
 def input_path(var: str, year: int) -> Path:
     # assume only one data file present per year for a drought index
@@ -40,6 +47,9 @@ def process(var: str, year: int) -> Path:
         .rename({"lon": "longitude", "lat": "latitude"})
     )
     da = fix_lonlat(ds[var])
+    if var.startswith("spe"):
+        # Clip SPEI within bounds to avoid -inf propagation
+        da = da.clip(MIN_SPEI, MAX_SPEI)
     output_p = output_path(var, year)
     da.to_netcdf(output_p)
     return output_p

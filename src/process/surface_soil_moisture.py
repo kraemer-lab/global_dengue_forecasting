@@ -27,6 +27,8 @@ def input_path(type_of_record: Literal["cdr", "icdr"]):
         / f"WLD-{start_year}-{end_year}-surface_soil_moisture_{type_of_record}.zip"
     )
 
+def output_path(year: int) -> Path:
+    return data / "processed" / f"WLD-{year}-surface_soil_moisture.nc"
 
 def process_file(file: Path) -> xr.DataArray:
     ds = xr.open_dataset(file)
@@ -57,5 +59,9 @@ if __name__ == "__main__":
     start_year, end_year = data_range["cdr"][0], data_range["icdr"][1]
     output = f"data/processed/WLD-{start_year}-{end_year}-surface_soil_moisture.nc"
     print("Writing data to output...")
-    da.to_netcdf(output)
-    print(output)
+    outputs = []
+    for year, da_y in da.groupby("time.year"):
+        path_y = output_path(year)
+        da_y.to_netcdf(path_y)
+        outputs.append(path_y)
+    print("\n".join(map(str, outputs)))
