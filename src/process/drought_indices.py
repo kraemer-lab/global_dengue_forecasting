@@ -1,0 +1,56 @@
+# Process downloaded drought index data
+# https://drought.emergency.copernicus.eu/tumbo/gdo/download/
+# Drought indices = spa01 spa03 spa06 spa12
+#                   spe01 spe03 spe06 spe12
+
+import os
+import datetime
+from pathlib import Path
+
+import fire
+import xarray as xr
+from tqdm import trange
+
+from geoglue.util import fix_lonlat
+
+data = Path(os.getenv("DENGUE_HACKATHON_DATA", "data"))
+raw = data / "raw"
+(data / "processed").mkdir(exist_ok=True)
+now = datetime.datetime.now(datetime.timezone.utc)
+
+
+def input_path(var: str, year: int) -> Path:
+    # assume only one data file present per year for a drought index
+    return next(raw.glob(f"{var}_m_gdo_{year}0101_*.nc"))
+
+
+def output_path(var: str, year: int) -> Path:
+    return data / "processed" / f"WLD-{year}-{var}.nc"
+
+
+def process(var: str, year: int) -> Path:
+    infile = input_path(var, year)
+    if not infile.exists():
+        raise FileNotFoundError(f"Input file not found {infile}")
+    ds = (
+        xr.open_dataset(infile)
+        .drop_vars("spatial_ref")
+        .squeeze()
+        .astype("float32")
+        .rename({"lon": "longitude", "lat": "latitude"})
+    )
+    da = fix_lonlat(ds[var])
+    output_p = output_path(var, year)
+    da.to_netcdf(output_p)
+    return output_p
+
+
+def process_years(var: str, start_year: int, end_year: int | None = None):
+    end_year = end_year or now.year
+    print(
+        "\n".join(map(str, [process(var, y) for y in trange(start_year, end_year + 1)]))
+    )
+
+
+if __name__ == "__main__":
+    fire.Fire(process_years)
