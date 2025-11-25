@@ -174,8 +174,23 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
 out_dir <- "data/geometry"
 
 adm1_all <- ne_states(returnclass = "sf") 
-indonesia_adm1 <- adm1_all %>% filter(admin == "Indonesia")
+indonesia_adm1 <- adm1_all %>% filter(admin == "Indonesia") %>%
+  dplyr::mutate(version = "Pre 2022")
 st_write(indonesia_adm1, file.path(out_dir, "indonesia_adm1.shp"), delete_layer = TRUE)
+indonesia1plot <- ggplot(indonesia_adm1) +geom_sf(aes(fill = name)) + theme(legend.position = "bottom")
+Sys.setenv(OGR_GEOJSON_MAX_OBJ_SIZE = "0")
+indonesia_post2022 <- st_read("Data/geometry/Batas_Wilayah_KelurahanDesa_10K_AR_prov.geojson") %>%
+  st_zm(drop = TRUE, what = "ZM") 
+indonesia_post2022_simpler <- rmapshaper::ms_simplify(input = indonesia_post2022, keep = 0.001) %>%
+  dplyr::mutate(name = WADMPR, version = "Post 2022")
+
+indonesia_bothversions <- rbind(dplyr::select(indonesia_adm1, name, version), 
+                                dplyr::select(indonesia_post2022_simpler, name, version))
+
+ggplot(indonesia_bothversions, aes(group = version)) + 
+  geom_sf(aes(fill = name)) + 
+  facet_wrap(~version) +
+  theme(legend.position = "bottom")
 
 thailand_adm1 <- adm1_all %>% filter(admin == "Thailand")
 st_write(thailand_adm1, file.path(out_dir, "thailand_adm1.shp"), delete_layer = TRUE)
