@@ -83,7 +83,7 @@ def adjust_job(job: SlurmJob):
 
 
 def output_path(j: SlurmJob) -> Path:
-    return Path("jobs") / f"{j.job_name}.out"
+    return Path("jobs") / f"{j.job_name}.sh"
 
 
 def parse_args():
