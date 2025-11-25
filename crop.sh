@@ -30,5 +30,8 @@ output_file() {
 for file in "$@"; do
     output="$OUTPUT_PATH/$(output_file "$file" "$ISO3")"
     year="$(basename "$file" | cut -c 5-8)"
-    geoglue crop "$file" $ISO3 --cover "data/worldpop/${ISO3_lower}_pop_${year}_CN_1km_R2025A_UA_v1.tif" --output "$output"
+    echo "Cropping $file ($year) to $ISO3..."
+    geoglue crop "$file" $ISO3 \
+        --cover "data/worldpop/${ISO3_lower}_pop_${year}_CN_1km_R2025A_UA_v1.tif" \
+        --output "$output"
 done
