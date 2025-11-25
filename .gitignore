@@ -71,9 +71,10 @@ rsconnect/
 
 #Custom
 Plots/*
-Data/Americas/Peru/peru_fromcesar.csv
-Data/Americas/Mexico/mexico_fromJohn.csv
-Data/Raw/OpenDengue_Spatial_extract_V1_3.csv
+epi-data/Americas/Peru/peru_fromcesar.csv
+epi-data/Americas/Mexico/mexico_fromJohn.csv
+epi-data/Raw/OpenDengue_Spatial_extract_V1_3.csv
+r-packages.txt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
