@@ -277,6 +277,45 @@ indonesia_monthly <- opendengue %>%
 write.csv(indonesia_monthly, "epi-data/Asia/Indonesia/epi_cases.csv", row.names = F)
 make_country_readme(indonesia_monthly, "Indonesia", "epi-data/Asia/Indonesia/")
 
+##### Sri Lanka #####
+srilanka_from_john <- read.csv("epi-data/Asia/Sri_Lanka/dengue_cases_cleaned.csv") %>%
+  dplyr::mutate(Date = as.Date(Date)-7)
+adminlevels <- unique(srilanka_from_john$State)
+years <- unique(srilanka_from_john$Year)
+
+srilanka_monthly <- data.frame(Country = character(0),
+                        Region = character(0),
+                        Month = character(0),
+                        Cases = numeric(0),
+                        Spatial_Resolution = character(0))
+
+for (a in adminlevels) {
+  print(a)
+  region_subset <- srilanka_from_john %>%
+    dplyr::filter(State == a) %>%
+    dplyr::full_join(data.frame(Date = seq(min(.$Date), max(.$Date), 7))) %>%
+    dplyr::arrange(Date) %>%
+    dplyr::mutate(Cases = ifelse(is.na(Cases), 0, Cases))
+  
+  for (y in years) {
+    year_subset <- dplyr::filter(region_subset, Year == y)
+    region_monthly <- wktmo::weekToMonth(region_subset$Cases,
+                                         datStart = region_subset$Date[1]) %>%
+      dplyr::transmute(Country = "Sri Lanka",
+                       Region = a,
+                       Month = yearMonth,
+                       Cases = round(value),
+                       Spatial_Resolution = "Admin 2")
+    
+    srilanka_monthly <- rbind(srilanka_monthly, region_monthly)
+  }
+  
+}
+write.csv(srilanka_monthly, "epi-data/Asia/Sri_Lanka/epi_cases.csv", row.names = F)
+make_country_readme(srilanka_monthly, "Sri_Lanka", "epi-data/Asia/Sri_Lanka/")
+
+
+
 ###############################################################################
 ##### AMERICAS
 ###############################################################################
