@@ -35,7 +35,21 @@ def output_path(var: str, year: int) -> Path:
     return data / "processed" / f"WLD-{year}-{var}.nc"
 
 
-def process(var: str, year: int) -> Path:
+def interpolate_na(da: xr.DataArray) -> xr.DataArray:
+    nna = da.isnull().sum().item()
+    if nna:
+        print("> Detected NaNs:", nna)
+        # ensure increasing, interpolate, then flip back to decreasing
+        da_interp = (
+            da.sortby("latitude").interpolate_na("latitude").interpolate_na("longitude")
+        )
+        print("> After removal:", da_interp.isnull().sum().item())
+        return da_interp.isel(latitude=slice(None, None, -1))
+    else:
+        return da
+
+
+def process(var: str, year: int, interpolate: bool = True) -> Path:
     infile = input_path(var, year)
     if not infile.exists():
         raise FileNotFoundError(f"Input file not found {infile}")
@@ -50,15 +64,28 @@ def process(var: str, year: int) -> Path:
     if var.startswith("spe"):
         # Clip SPEI within bounds to avoid -inf propagation
         da = da.clip(MIN_SPEI, MAX_SPEI)
+    if interpolate:
+        da = interpolate_na(da)
     output_p = output_path(var, year)
     da.to_netcdf(output_p)
     return output_p
 
 
-def process_years(var: str, start_year: int, end_year: int | None = None):
+def process_years(
+    var: str, start_year: int, end_year: int | None = None, no_interpolate: bool = False
+):
     end_year = end_year or now.year
+    interpolate = not no_interpolate
     print(
-        "\n".join(map(str, [process(var, y) for y in trange(start_year, end_year + 1)]))
+        "\n".join(
+            map(
+                str,
+                [
+                    process(var, y, interpolate)
+                    for y in trange(start_year, end_year + 1)
+                ],
+            )
+        )
     )
 
 
