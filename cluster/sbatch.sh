@@ -1,5 +1,5 @@
 #!/bin/bash
 for file in "$@"; do
-    echo "Starting job from $file"
+    echo "Starting $file"
     sbatch "$file"
 done
