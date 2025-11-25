@@ -224,6 +224,11 @@ make_country_readme(barbados_monthly, "Barbados", "epi-data/Africa_and_Small_Isl
 ##### ASIA
 ###############################################################################
 
+##### Singapore #####
+singapore_monthly <- opendengue_to_monthly("SINGAPORE")
+write.csv(singapore_monthly, "epi-data/Asia/Singapore/epi_cases.csv", row.names = F)
+make_country_readme(singapore_monthly, "Singapore", "epi-data/Asia/Singapore/")
+
 ##### Indonesia #####
 indonesia_monthly <- opendengue %>%
   dplyr::filter(Country == "INDONESIA") %>%
