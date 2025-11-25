@@ -3,16 +3,21 @@
 
 from __future__ import annotations
 
+import fnmatch
 import argparse
 from pathlib import Path
 from dataclasses import dataclass
 
 DEFAULT_RESAMPLE = "remapbil"
 DEFAULT_OPERATION = "weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)"
-HIGHMEM_DATASETS = ["spa01", "spe01", "spa03", "spe03"]
+HIGHMEM_DATASETS = ["sp?01", "sp?03"]
 HIGHMEM = "16G"
-HIGHTIME_DATASETS = ["seasonal_forecast_monthly"]
+HIGHTIME_DATASETS = ["seasonal_forecast_monthly.*"]
 HIGHTIME = "03:00:00"
+
+
+def wildcard_match(string: str, patterns: list[str]) -> bool:
+    return any(fnmatch.fnmatch(string, pattern) for pattern in patterns)
 
 
 @dataclass
@@ -76,9 +81,9 @@ def adjust_job(job: SlurmJob):
     if job.dataset.endswith(".tp"):
         job.resample = "remapdis"
         job.operation = "area_weighted_sum"
-    if job.dataset in HIGHMEM_DATASETS:
+    if wildcard_match(job.dataset, HIGHMEM_DATASETS):
         job.memory = HIGHMEM
-    if job.dataset in HIGHTIME_DATASETS:
+    if wildcard_match(job.dataset, HIGHTIME_DATASETS):
         job.time = HIGHTIME
 
 
@@ -113,7 +118,9 @@ if __name__ == "__main__":
     args = parse_args()
     for file in args.files:
         job = SlurmJob.from_file(file, args.resample, args.operation)
-        print("\033[1mGenerating script for", file, "\033[0mat", opath := output_path(job))
+        print(
+            "\033[1mGenerating script for", file, "\033[0mat", opath := output_path(job)
+        )
         if job.iso3 == "WLD" or not len(job.iso3) == 3:
             print("Ignoring file", file, "due to malformed ISO3")
             continue
