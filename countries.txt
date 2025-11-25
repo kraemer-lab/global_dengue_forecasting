@@ -12,3 +12,4 @@ CRI Costa Rica
 SGP Singapore
 THA Thailand
 LKA Sri Lanka
+IDN Indonesia

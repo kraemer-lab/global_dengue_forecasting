@@ -30,3 +30,5 @@ SGP = { file = "data/geometry/gadm41_SGP_0.shp", pk = "GID_0" }
 THA = { file = "data/geometry/thailand_adm1.shp", pk = "adm1_code" }
 # Sri Lanka
 LKA = { file = "data/geometry/srilanka-LKA-ADM2.shp", pk = "shapeID" }
+# Indonesia
+IDN = { file = "data/geometry/indonesia_adm1.shp", pk = "adm1_code" }
