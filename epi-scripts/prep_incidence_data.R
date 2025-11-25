@@ -180,15 +180,26 @@ st_write(indonesia_adm1, file.path(out_dir, "indonesia_adm1.shp"), delete_layer 
 indonesia1plot <- ggplot(indonesia_adm1) +geom_sf(aes(fill = name)) + theme(legend.position = "bottom")
 Sys.setenv(OGR_GEOJSON_MAX_OBJ_SIZE = "0")
 indonesia_post2022 <- st_read("Data/geometry/Batas_Wilayah_KelurahanDesa_10K_AR_prov.geojson") %>%
-  st_zm(drop = TRUE, what = "ZM") 
+  st_zm(drop = TRUE, what = "ZM")
 indonesia_post2022_simpler <- rmapshaper::ms_simplify(input = indonesia_post2022, keep = 0.001) %>%
   dplyr::mutate(name = WADMPR, version = "Post 2022")
 
 indonesia_bothversions <- rbind(dplyr::select(indonesia_adm1, name, version), 
                                 dplyr::select(indonesia_post2022_simpler, name, version))
 
+indonesia_papuafocus <- indonesia_bothversions %>%
+  rowwise() %>%
+  dplyr::filter(str_contains(name, "Papua"))
+
 ggplot(indonesia_bothversions, aes(group = version)) + 
   geom_sf(aes(fill = name)) + 
+  geom_sf_text(aes(label = name), size = 2) +
+  facet_wrap(~version) +
+  theme(legend.position = "bottom")
+
+ggplot(indonesia_papuafocus, aes(group = version)) + 
+  geom_sf(aes(fill = name)) + 
+  geom_sf_text(aes(label = name), size = 2) +
   facet_wrap(~version) +
   theme(legend.position = "bottom")
 
@@ -247,10 +258,21 @@ make_country_readme(singapore_monthly, "Singapore", "epi-data/Asia/Singapore/")
 ##### Indonesia #####
 indonesia_monthly <- opendengue %>%
   dplyr::filter(Country == "INDONESIA") %>%
-  dplyr::mutate(Region = str_remove(full_name, "INDONESIA, "),
+  dplyr::filter(!full_name == "INDONESIA") %>%
+  dplyr::mutate(Region = str_to_title(str_remove(full_name, "INDONESIA, ")),
                 Month = format(calendar_start_date, "%Y-%m"),
                 Cases = dengue_total,
                 Spatial_Resolution = "Admin 1") %>%
+  dplyr::mutate(Region = recode(Region,
+                                "Papua Barat Daya" = "Papua Barat",
+                                "Kalimantan Utara" = "Kalimantan Timur",
+                                "Papua Tengah" = "Papua",
+                                "Papua Selatan" = "Papua",
+                                "Papua Pegunungan" = "Papua")) %>%
+  dplyr::group_by(Region, Month) %>%
+  dplyr::mutate(Cases = sum(Cases)) %>%
+  dplyr::ungroup() %>%
+  dplyr::distinct() %>%
   dplyr::select(Country, Region, Month, Cases, Spatial_Resolution)
 write.csv(indonesia_monthly, "epi-data/Asia/Indonesia/epi_cases.csv", row.names = F)
 make_country_readme(indonesia_monthly, "Indonesia", "epi-data/Asia/Indonesia/")
