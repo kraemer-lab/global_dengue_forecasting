@@ -37,7 +37,8 @@ opendengue <- read.csv("epi-data/Raw/OpenDengue_Spatial_extract_V1_3.csv") %>%
                                "EL SALVADOR",
                                "COSTA RICA",
                                "INDONESIA",
-                               "SINGAPORE")) %>%
+                               "SINGAPORE",
+                               "THAILAND")) %>%
   dplyr::mutate(calendar_start_date = as.Date(calendar_start_date))
 
 opendengue_to_monthly <- function(countryname, df = opendengue) {
@@ -81,6 +82,10 @@ opendengue_to_monthly <- function(countryname, df = opendengue) {
   print(p)
   
   return(monthlydf)
+}
+
+get_thailand_monthly <- function(filename) {
+  
 }
 
 make_country_readme <- function(df, title, out_dir, sample_n = 6) {
@@ -314,6 +319,30 @@ for (a in adminlevels) {
 write.csv(srilanka_monthly, "epi-data/Asia/Sri_Lanka/epi_cases.csv", row.names = F)
 make_country_readme(srilanka_monthly, "Sri_Lanka", "epi-data/Asia/Sri_Lanka/")
 
+##### Thailand #####
+thailand_monthly <- opendengue_to_monthly("THAILAND")
+write.csv(thailand_monthly, "epi-data/Asia/Thailand/epi_cases.csv", row.names = F)
+make_country_readme(thailand_monthly, "Thailand", "epi-data/Asia/Thailand/")
+
+#Leftover code from trying to use Yaldas data but it only goes back to 2020 so let's stick with opendengue
+
+#test <- read.csv("epi-data/Asia/Thailand/Dengue_Thailand_Reporting_2020_2025/2020_DF_Reporting_Clean.csv", fileEncoding = "UTF-8", encoding = "UTF-8")
+#write.csv(unique(test$อำเภอ), "epi-data/Asia/Thailand/districts_in_thai.txt", row.names = F)
+#write.csv(unique(test$จ.งหว.ด), "epi-data/Asia/Thailand/provinces_in_thai.txt", row.names = F)
+#dictionary <- read.csv("epi-data/Asia/Thailand/provinces_th_en_utf8_bom.csv")
+#dictionary <- setNames(dictionary$english, dictionary$thai)
+#epi_weeks <- read.csv("epi-data/Asia/Thailand/epiweeks_2020_2025_mmwr.csv")
+
+#epi_weeks_2020 <- dplyr::filter(epi_weeks, epi_year == 2020)
+
+#thailand <- read.csv("epi-data/Asia/Thailand/Dengue_Thailand_Reporting_2020_2025/2020_DF_Reporting_Clean.csv", fileEncoding = "UTF-8", encoding = "UTF-8") %>%
+ # dplyr::rename(Province = จ.งหว.ด) %>%
+#  dplyr::filter(อำเภอ != "Total") %>%
+#  dplyr::select(Province, contains("X")) %>%
+#  dplyr::mutate(across(starts_with("X"), ~ as.numeric(.))) %>% 
+#  tidyr::pivot_longer(!Province, names_to = "epi_week", values_to = "cases") %>%
+#  dplyr::mutate(Province_English = dictionary[District]) %>%
+#  dplyr::mutate(epi_week = str_remove(epi_week, "X"))
 
 
 ###############################################################################

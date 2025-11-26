@@ -6,6 +6,7 @@
 data/
 output/
 jobs/
+epi-data/Asia/Thailand/Dengue_Thailand_Reporting_2020_2025/
 
 # keep geometry
 !data/geometry/
