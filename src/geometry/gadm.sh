@@ -9,7 +9,7 @@ if [ "$#" -lt 2 ]; then
     exit 1
 fi
 ISO3="$(echo $1 | tr [:lower:] [:upper:])"
-dir="$(mktemp -d -t gadm-)"
+dir="$(mktemp -d -t gadm-XXXXX)"
 echo "Downloading data for $ISO3"
 file="gadm41_${ISO3}_shp.zip"
 url="$GADM_ROOT/$file"
