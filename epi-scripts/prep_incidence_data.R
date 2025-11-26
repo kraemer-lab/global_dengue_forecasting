@@ -464,9 +464,11 @@ mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.c
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2022.csv"),
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2021.csv"),
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2020.csv")) %>%
-  dplyr::group_by(ENTIDAD_UM_NOTIF, MUNICIPIO_UM_NOTIF, FECHA_SIGN_SINTOMAS) %>%
+  dplyr::group_by(ENTIDAD_ASIG, MUNICIPIO_ASIG, FECHA_SIGN_SINTOMAS) %>%
+  dplyr::mutate(MUNICIPIO_ASIG = str_pad(MUNICIPIO_ASIG, width = 3, pad = "0"),
+                ENTIDAD_ASIG = str_pad(ENTIDAD_ASIG, width = 2, pad = "0")) %>%
   dplyr::mutate(Cases = n(),
-                Municipality = paste0(ENTIDAD_UM_NOTIF, MUNICIPIO_UM_NOTIF)) %>%
+                Municipality = paste0(ENTIDAD_ASIG, MUNICIPIO_ASIG)) %>%
   dplyr::ungroup() %>%
   dplyr::select(FECHA_SIGN_SINTOMAS, Municipality, Cases) %>%
   dplyr::distinct() %>%
@@ -477,25 +479,38 @@ mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.c
   dplyr::mutate(Cases = sum(Cases)) %>%
   dplyr::select(Municipality, Month, Cases) %>%
   dplyr::group_by(Month) %>%
-  dplyr::mutate(Total = sum(Cases)) %>%
   dplyr::distinct()
 
-
-mexico_ncdf_fromJohn <- nc_open("epi-data/Americas/Mexico/cases_2015_2020.nc")
 mexico_fromJohn <- read.csv("epi-data/Americas/Mexico/mexico_fromJohn.csv") %>%
   dplyr::mutate(Date = as.Date(parse_date_time(FECHA_SIGN_SINTOMAS,
                                                orders = c("Y-m-d", "d/m/Y")))) %>%
   dplyr::mutate(Month = format(Date, "%Y-%m")) %>%
   dplyr::group_by(Month, CVE_MUNICIPIO) %>%
   dplyr::mutate(Cases = sum(cases)) %>%
-  dplyr::rename(Municipality = CVE_MUNICIPIO) %>%
+  dplyr::mutate(Municipality = str_pad(CVE_MUNICIPIO, width = 5, pad = "0")) %>%
+  dplyr::ungroup() %>%
   dplyr::select(Municipality, Month, Cases) %>%
   dplyr::group_by(Month) %>%
-  dplyr::mutate(Total = sum(Cases)) %>%
   dplyr::distinct()
 
-mexico_monthly_temporary <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
+gob_munips <- unique(mexico_gob_raw$Municipality)
+john_munips <- unique(mexico_fromJohn$Municipality)
+
+mexico_monthly <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2") %>%
-  dplyr::rename(Region = Municipality) %>% #This needs much further investigation but just for the moment
+  dplyr::rename(Region = Municipality) %>%
   dplyr::mutate(Month_For_Plotting = as.Date(paste0(Month, "-01")))
-make_country_readme(mexico_monthly_temporary, "Mexico", "epi-data/Americas/Mexico/")
+make_country_readme(mexico_monthly, "Mexico", "epi-data/Americas/Mexico/")
+
+common_munips <- unique(mexico_monthly_temporary$Region)
+sample_munips <- sample(common_munips, 50)
+filtered_mexico <- dplyr::filter(mexico_monthly_temporary, Region %in% sample_munips)
+
+ggplot(filtered_mexico, aes(x = Month_For_Plotting, y = Cases, group = Region)) +
+  geom_line() +
+  facet_wrap(~Region, scales = "free_y")
+
+
+
+
+
