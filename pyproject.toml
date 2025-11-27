@@ -15,4 +15,5 @@ geoglue = { git = "https://github.com/kraemer-lab/geoglue" }
 [dependency-groups]
 dev = [
     "ipykernel>=7.1.0",
+    "pytest>=9.0.1",
 ]
