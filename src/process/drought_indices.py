@@ -8,6 +8,7 @@ import datetime
 from pathlib import Path
 
 import fire
+import numpy as np
 import xarray as xr
 from tqdm import trange
 
@@ -88,6 +89,45 @@ def process_years(
         )
     )
 
+def test_interpolate_na_lat_and_lon():
+    # Coordinates (lat descending, lon ascending)
+    lat = np.array([10, 5, 0])
+    lon = np.array([0, 1, 2])
+
+    # Data pattern:
+    #
+    #  lat↓   lon→   0     1     2
+    #   10   [[ 1.0,  nan,  3.0 ],
+    #    5    [ nan,  nan,  nan ],
+    #     0    [ 7.0,  nan,  9.0 ]]
+    #
+    # Missing values cannot be filled by latitude or longitude alone.
+    #
+    data = np.array([
+        [1.0,  np.nan, 3.0],
+        [np.nan, np.nan, np.nan],
+        [7.0,  np.nan, 9.0]
+    ])
+
+    da = xr.DataArray(
+        data,
+        coords={"latitude": lat, "longitude": lon},
+        dims=("latitude", "longitude")
+    )
+
+    out = interpolate_na(da)
+
+    assert np.isnan(out.values).sum() == 0
+
+    # Latitude ordering restored to original (descending)
+    np.testing.assert_array_equal(out.latitude.values, lat)
+
+    expected_after = np.array([
+        [1.0, 2.0, 3.0],
+        [4.0, 5.0, 6.0],
+        [7.0, 8.0, 9.0]
+    ])
+    np.testing.assert_allclose(out.values, expected_after)
 
 if __name__ == "__main__":
     fire.Fire(process_years)
