@@ -11,6 +11,7 @@ from dataclasses import dataclass
 DEFAULT_RESAMPLE = "remapbil"
 DEFAULT_OPERATION = "weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)"
 HIGHMEM_DATASETS = ["sp?01", "sp?03"]
+HIGHMEM_COUNTRIES = ["BRA"]
 HIGHMEM = "16G"
 HIGHTIME_DATASETS = ["seasonal_forecast_monthly.*"]
 HIGHTIME = "03:00:00"
@@ -81,7 +82,7 @@ def adjust_job(job: SlurmJob):
     if job.dataset.endswith(".tp"):
         job.resample = "remapdis"
         job.operation = "area_weighted_sum"
-    if wildcard_match(job.dataset, HIGHMEM_DATASETS):
+    if wildcard_match(job.dataset, HIGHMEM_DATASETS) and job.iso3 in HIGHMEM_COUNTRIES:
         job.memory = HIGHMEM
     if wildcard_match(job.dataset, HIGHTIME_DATASETS):
         job.time = HIGHTIME
