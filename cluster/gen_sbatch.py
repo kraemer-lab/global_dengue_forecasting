@@ -84,6 +84,7 @@ def adjust_job(job: SlurmJob):
         job.operation = "area_weighted_sum"
     if wildcard_match(job.dataset, HIGHMEM_DATASETS) and job.iso3 in HIGHMEM_COUNTRIES:
         job.memory = HIGHMEM
+        job.time = HIGHTIME
     if wildcard_match(job.dataset, HIGHTIME_DATASETS):
         job.time = HIGHTIME
 
