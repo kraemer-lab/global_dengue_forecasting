@@ -67,8 +67,9 @@ def process():
 
     outputs = []
     for year, ds_y in ds.groupby("time.year"):
-        if year == 2025:
-            # no VUL_socioeconomic_inequality data available, skip year entirely
+        if year > 2023:
+            # no VUL_socioeconomic_inequality data in 2025, skip year entirely
+            # no VUL_socioeconomic_health data in 2024, skip year entirely
             continue
         opath = output_path(year)
         ds_y.to_netcdf(opath)
