@@ -7,6 +7,7 @@ import fnmatch
 import argparse
 from pathlib import Path
 from dataclasses import dataclass
+from typing import Literal
 
 DEFAULT_RESAMPLE = "remapbil"
 DEFAULT_OPERATION = "weighted_mean(coverage_weight=area_spherical_km2,default_weight=0)"
@@ -15,6 +16,11 @@ HIGHMEM_COUNTRIES = ["BRA"]
 HIGHMEM = "16G"
 HIGHTIME_DATASETS = ["seasonal_forecast_monthly.*"]
 HIGHTIME = "03:00:00"
+SPARSE_REMAPBIL = [
+    "ccvi.*"  # Climate Conflict Vulnerability Index
+]
+
+ResampleType = Literal["remapbil", "remapdis", "sremapbil"]
 
 
 def wildcard_match(string: str, patterns: list[str]) -> bool:
@@ -27,13 +33,13 @@ class SlurmJob:
     year: int
     dataset: str
     file: str
-    resample: str
+    resample: ResampleType
     operation: str
     time: str = "01:00:00"
     memory: str = ""
 
     @staticmethod
-    def from_file(file: str, resample: str, operation: str) -> SlurmJob:
+    def from_file(file: str, resample: ResampleType, operation: str) -> SlurmJob:
         iso3, year, dataset = Path(file).stem.split("-")
         iso3 = iso3.upper()
         return SlurmJob(iso3, int(year), dataset, str(file), resample, operation)
@@ -87,6 +93,8 @@ def adjust_job(job: SlurmJob):
         job.time = HIGHTIME
     if wildcard_match(job.dataset, HIGHTIME_DATASETS):
         job.time = HIGHTIME
+    if wildcard_match(job.dataset, SPARSE_REMAPBIL):
+        job.resample = "sremapbil"
 
 
 def output_path(j: SlurmJob) -> Path:
@@ -102,7 +110,7 @@ def parse_args():
     parser.add_argument(
         "--resample",
         help="Resampling type",
-        choices=["remapbil", "remapdis"],
+        choices=["remapbil", "remapdis", "sremapbil"],
         default="remapbil",
     )
 
