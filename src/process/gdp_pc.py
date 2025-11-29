@@ -18,6 +18,7 @@ def process():
         da.assign_coords(
             band=pd.date_range("1990", periods=da.sizes["band"], freq="YS")
         )
+        .drop_vars("spatial_ref")
         .rename({"band": "time"})
         .rename("gdp_pc")
     )
