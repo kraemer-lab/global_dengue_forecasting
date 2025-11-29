@@ -2,6 +2,8 @@
 
 Repository for Kraemer group hackathon to generate global dengue forecasts and assess spatiotemporal importance of predictors
 
+This is the developer documentation. For information on datasets and file structure, see [docs/README.md](docs/README.md).
+
 ## Setup
 
 Use [uv](https://astral.sh/uv), or you can use the `requirements.txt`
