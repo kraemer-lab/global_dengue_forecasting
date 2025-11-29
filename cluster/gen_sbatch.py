@@ -17,7 +17,9 @@ HIGHMEM = "16G"
 HIGHTIME_DATASETS = ["seasonal_forecast_monthly.*"]
 HIGHTIME = "03:00:00"
 SPARSE_REMAPBIL = [
-    "ccvi.*"  # Climate Conflict Vulnerability Index
+    "ccvi.*",  # Climate Conflict Vulnerability Index
+    "gdp_pc",  # GDP per capita by purchasing power parity (PPP)
+    "w_piped"  # Access to piped water
 ]
 
 ResampleType = Literal["remapbil", "remapdis", "sremapbil"]
