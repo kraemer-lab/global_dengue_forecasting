@@ -840,11 +840,12 @@ wheels = [
 [[package]]
 name = "geoglue"
 version = "0.1.0"
-source = { git = "https://github.com/kraemer-lab/geoglue#4539be2e087cff7f5a441af22bd6f7319b9af1d3" }
+source = { git = "https://github.com/kraemer-lab/geoglue#598798e901fbe8c99e9ed7e737a2df939c7f0053" }
 dependencies = [
     { name = "cdo" },
     { name = "cdsapi" },
     { name = "cfgrib" },
+    { name = "click" },
     { name = "exactextract" },
     { name = "fastparquet" },
     { name = "geopandas" },
