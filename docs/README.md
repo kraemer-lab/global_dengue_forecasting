@@ -175,6 +175,38 @@ Attributes:
 
 ...
 
+## Inventory
+
+Here is a list of all non-epidemiological datasets included in the data portal.
+Note that certain files can contain multiple variables, these are described in
+the next section, with the section header being the (partial) name of the file.
+Country-level datasets (anything marked not global) have the filename form
+`ISO3-*-dataset.zs.nc`. This text is generated using the
+[`src/inventory.py`](../src/inventory.py) script. A few datasets do not have
+data for all the countries listed above.
+
+```shell
+ 1. ccvi                       BRA CRI DOM IDN LKA MEX PER PRI SGP SLV THA
+ 2. gdp_pc                     BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 3. population                 BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 4. reanalysis_monthly         BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 5. seasonal_forecast_monthly  BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 6. spa01                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 7. spa03                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 8. spa06                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+ 9. spa12                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+10. spe01                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+11. spe03                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+12. spe06                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+13. spe12                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+14. surv_wmean                 BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+15. swvl1                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+16. w_piped                    BRA DOM IDN LKA MEX PER SLV THA
+17. elninossta                 global
+18. pandemic_phase             global
+```
+
+
 ## Datasets
 
 ### elninossta
@@ -513,7 +545,7 @@ If using this dataset, please cite:
 
 ### urban
 
-> [!WARN]
+> [!WARNING]
 > This dataset is experimental
 
 - *Dataset*: Fraction of urban areas
