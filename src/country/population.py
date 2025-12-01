@@ -84,7 +84,7 @@ def create_population_dataset(iso3: str, epsg: int = 8857):
     _pop_density.attrs["units"] = "km^{-2}"
     _pop_density.attrs["geoglue_config"] = _pop.attrs["geoglue_config"]
     ds = xr.Dataset({"pop_count": _pop, "area": _area, "pop_density": _pop_density})
-    output_path = output_folder / f"{iso3}-population.nc"
+    output_path = output_folder / f"{iso3}-population.zs.nc"
     ds.to_netcdf(output_path)
     print(output_path)
 
