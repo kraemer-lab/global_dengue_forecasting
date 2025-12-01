@@ -64,6 +64,8 @@ dimensions:
 
 Static datasets only have one dimension *region*.
 
+Global static datasets that are not country specific only have one dimension *time*.
+
 The `geoglue_config` attribute for each variable records provenance information
 describing how the file was generated, recording the input files, resampling
 steps and zonal statistics operations.
@@ -174,6 +176,16 @@ Attributes:
 ...
 
 ## Datasets
+
+### elninossta
+
+- *Dataset*: El-Nino Sea Surface Temperature anomaly
+- *Temporal resolution*: monthly
+- *Temporal extent*: 2015-2025
+- *Coordinates*: time
+- *License*: public domain
+
+Variable: ssta (K)
 
 ### reanalysis_monthly
 
@@ -443,6 +455,7 @@ The following references must be mentioned as well:
 - *Temporal resolution*: monthly
 - *Temporal extent*: 2015-2025
 - *License*: CC-BY-4.0
+- *No spatial extent*, this is global data
 
 Variables: swvl1 (m**3 m**-3)
 
@@ -454,6 +467,21 @@ If using this dataset, please cite:
 > data on single levels from 1940 to present. Copernicus Climate Change Service
 > (C3S) Climate Data Store (CDS), DOI: 10.24381/cds.f17050d7 (Accessed on
 > 2025-11-18)
+
+### pandemic_phase
+
+- *Dataset*: Pandemic Phase Category
+- *Temporal resolution*: monthly
+- *Temporal extent*: 2015-2025
+- *Coordinates*: time
+- *No spatial extent*, this is global data
+
+Variables: pandemic_phase (categorical):
+
+0. pre_pandemic
+1. pandemic_acute
+2. pandemic_transition
+3. post_pandemic
 
 ### population
 
@@ -480,6 +508,30 @@ If using this dataset, please cite:
 > Bill and Melinda Gates Foundation (INV-045237). WorldPop - School of
 > Geography and Environmental Science, University of Southampton.
 > DOI:10.5258/SOTON/WP00840
+
+### urban
+
+> [!WARN]
+> This dataset is experimental
+
+- *Dataset*: Fraction of urban areas
+- *Temporal resolution*: static
+- *Temporal extent*: static
+- *License*: CC-BY-4.0
+
+Variables: urban (unitless)
+
+*Dataset notes*: The source GeoTIFF file in WGS84 was converted to NetCDF with
+urban=1 and setting rural=0 (was 2 in the original data). Zonal statistics
+(averaging) was performed without resampling to population density due to
+dataset size, and also as urban/rural and population density would be
+correlated. Grid cells without information (NaN) were considered non-urban (0).
+
+If using this dataset, please cite:
+
+> Liu, Z., Huang, S., Fang, C. et al. Global urban and rural settlement dataset
+> from 2000 to 2020. Sci Data 11, 1359 (2024).
+> https://doi.org/10.1038/s41597-024-04195-y
 
 ### ccvi
 
