@@ -14,5 +14,5 @@ for file in $@; do
     fi
     iso3="$(basename "$file" .nc | awk -F - '{print $1}')"
     ofile="$(basename "$file" .nc).zs.nc"
-    geoglue zonalstats "$file" $iso3 --operation mean --output "$OUTPUT_ROOT/$ofile"
+    geoglue zonalstats "$file" $iso3 --operation "mean(default_value=0,coverage_weight=area_spherical_km2)" --output "$OUTPUT_ROOT/$ofile"
 done
