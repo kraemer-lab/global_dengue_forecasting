@@ -459,6 +459,8 @@ The following references must be mentioned as well:
 
 Variables: swvl1 (m**3 m**-3)
 
+*Dataset notes*: Data was clipped to (0, 1) post-processing to remove spurious negative values.
+
 If using this dataset, please cite:
 
 > Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz
