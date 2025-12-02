@@ -1,12 +1,15 @@
 # Grenada
 
 
-**Generated:** 2025-10-31 17:26:42
+**Generated:** 2025-12-02 16:30:13
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
-- **Total Cases:** 2969
+- **Total Cases:** 2973
+
+## Notes
+Overall incidence low with sporadic 0s - shouldn't cause overt problems in forecasting
 
 ## Plot
 
@@ -30,7 +33,7 @@
 'data.frame':	121 obs. of  5 variables:
  $ Country           : chr  "GRENADA" "GRENADA" "GRENADA" "GRENADA" ...
  $ Region            : chr  "GRENADA" "GRENADA" "GRENADA" "GRENADA" ...
- $ Month             : Date, format: "2014-12-01" "2015-01-01" ...
+ $ Month             : Date, format: "2014-12-01" "2015-01-01" "2015-02-01" "2015-03-01" ...
  $ Cases             : num  1 4 0 2 0 0 0 0 0 1 ...
  $ Spatial_Resolution: chr  "Admin0" "Admin0" "Admin0" "Admin0" ...
 ```

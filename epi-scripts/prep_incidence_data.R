@@ -66,7 +66,7 @@ opendengue_to_monthly <- function(countryname, df = opendengue) {
       dplyr::transmute(Country = countryname,
                        Region = a,
                        Month = yearMonth,
-                       Cases = round(value),
+                       Cases = round_preserve_sum(value),
                        Spatial_Resolution = unique(region_subset$S_res)[!is.na(unique(region_subset$S_res))])
     
     monthlydf <- rbind(monthlydf, region_monthly)
@@ -84,11 +84,29 @@ opendengue_to_monthly <- function(countryname, df = opendengue) {
   return(monthlydf)
 }
 
-get_thailand_monthly <- function(filename) {
+quality_control <- function(monthly_df, countryname, input_df) {
+  monthly_total <- sum(monthly_df$Cases)
+    
+  country_subset <- input_df %>%
+    dplyr::filter(Country == countryname)
+  
+  completely_missing_months <- monthly_df %>%
+    dplyr::group_by(Month) %>%
+    dplyr::mutate(Country_Total = sum(Cases)) %>%
+    dplyr::filter(Country_Total == 0) %>%
+    dplyr::select(Month) %>%
+    dplyr::distinct()
+  
+  print(paste0("Spatial Resolutions: ", paste0(unique(country_subset$S_res), collapse = ", ")))
+  print(paste0("Temporal Resolutions: ", paste0(unique(country_subset$T_res), collapse = ", ")))
+  print(paste0("Total cases in monthly dataset: ", monthly_total))
+  print(paste0("Total cases in original dataset: ", sum(dplyr::filter(country_subset, S_res == unique(monthly_df$Spatial_Resolution))$dengue_total)))
+  print(paste0("Months without any cases: ", paste0(completely_missing_months$Month, collapse = ", ")))
   
 }
 
-make_country_readme <- function(df, title, out_dir, sample_n = 6) {
+
+make_country_readme <- function(df, title, out_dir, sample_n = 6, notes = NA) {
 
   df <- df %>%
     mutate(Month = as.Date(paste0(Month, "-01")))
@@ -100,6 +118,8 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
   } else {
     admin_units <- paste(unique(df$Region), collapse = ", ")
   }
+  
+
 
   
   if (unique(df$Spatial_Resolution == "Admin0")) {
@@ -124,6 +144,11 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
       glue("- **Region Names:** {admin_units}")
     )
   }
+  
+  if (any(is.na(notes))) {
+    info_lines <- c(info_lines, "", "## Notes", notes)
+  }
+  
   
   png(filename = paste0(out_dir, "/epi_plot.png"), width = 7, height = 5, units = "in", res = 150)
   print(p)
@@ -172,6 +197,45 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6) {
 
   invisible(list(readme = readme_path, plot = paste0(out_dir, "/epi_plot.png")))
 }
+
+round_preserve_sum <- function(x) {
+  x_floor <- floor(x)
+  diff <- round(sum(x)) - sum(x_floor)
+  frac <- x - x_floor
+  add <- order(frac, decreasing = TRUE)[1:diff]
+  x_round <- x_floor
+  x_round[add] <- x_round[add] + 1
+  return(x_round)
+}
+
+segment <- function(filepath) {
+  total_data <- read.csv(filepath) %>%
+    dplyr::mutate(placeholder_month = as.Date(paste0(Month, "-01")))
+  
+  cutoff1 <- max(total_data$placeholder_month) - 730
+  
+  cutoff2 <- max(total_data$placeholder_month) - 365
+  
+  test_data <- total_data %>%
+    dplyr::filter(placeholder_month < cutoff1) %>%
+    dplyr::select(!placeholder_month)
+  
+  write.csv(test_data, paste0(str_remove(filepath, ".csv"), "_training.csv"))
+  
+  holdout1_data <- total_data %>%
+    dplyr::filter(placeholder_month >= cutoff1 & placeholder_month < cutoff2) %>%
+    dplyr::select(!placeholder_month)
+  
+  write.csv(holdout1_data, paste0(str_remove(filepath, ".csv"), "_holdout1.csv"))
+  
+  holdout2_data <- total_data %>%
+    dplyr::filter(placeholder_month >= cutoff2) %>%
+    dplyr::select(!placeholder_month)
+  
+  write.csv(holdout2_data, paste0(str_remove(filepath, ".csv"), "_holdout2.csv"))
+  
+}
+
 
 ###############################################################################
 ##### GET SHAPEFILES
@@ -222,34 +286,51 @@ st_write(stmartin_adm1, file.path(out_dir, "saintmartin_adm1.shp"), delete_layer
 
 ##### Dominican Republic #####
 dominican_republic_monthly <- opendengue_to_monthly("DOMINICAN REPUBLIC")
+quality_control(dominican_republic_monthly, "DOMINICAN REPUBLIC", opendengue)
 write.csv(dominican_republic_monthly, "epi-data/Africa_and_Small_Islands/Dominican_Republic/epi_cases.csv", row.names = F)
-make_country_readme(dominican_republic_monthly, "Dominican Republic", "epi-data/Africa_and_Small_Islands/Dominican_Republic/")
+make_country_readme(dominican_republic_monthly, "Dominican Republic", "epi-data/Africa_and_Small_Islands/Dominican_Republic/",
+                    notes = "- One less case in the monthly due to rounding in week to month (1 in 10,0000+)")
+segment("epi-data/Africa_and_Small_Islands/Dominican_Republic/epi_cases.csv")
 
 ##### Puerto Rico #####
 puerto_rico_monthly <- opendengue_to_monthly("PUERTO RICO")
+quality_control(puerto_rico_monthly, "PUERTO RICO", opendengue)
 write.csv(puerto_rico_monthly, "epi-data/Africa_and_Small_Islands/Puerto_Rico/epi_cases.csv", row.names = F)
-make_country_readme(puerto_rico_monthly, "Puerto Rico", "epi-data/Africa_and_Small_Islands/Puerto_Rico/")
+make_country_readme(puerto_rico_monthly, "Puerto Rico", "epi-data/Africa_and_Small_Islands/Puerto_Rico/",
+                    notes = "- Stretch of zeros from 2017-01 to 2019-09, this is present as 0s on OpenDengue source")
+segment("epi-data/Africa_and_Small_Islands/Puerto_Rico/epi_cases.csv")
 
 ##### Saint Barthelemy #####
 st_barthelemy_monthly <- opendengue_to_monthly("SAINT BARTHELEMY")
+quality_control(st_barthelemy_monthly, "SAINT BARTHELEMY", opendengue)
 write.csv(st_barthelemy_monthly, "epi-data/Africa_and_Small_Islands/St_Barthelemy/epi_cases.csv", row.names = F)
-make_country_readme(st_barthelemy_monthly, "St Barthelemy", "epi-data/Africa_and_Small_Islands/St_Barthelemy/")
+make_country_readme(st_barthelemy_monthly, "St Barthelemy", "epi-data/Africa_and_Small_Islands/St_Barthelemy/",
+                    notes = "Large stretches of 0 were present on OpenDengue - may be difficult to fit models but good exercise in sporadic outbreaks")
+segment("epi-data/Africa_and_Small_Islands/St_Barthelemy/epi_cases.csv")
 
 ##### Saint Martin #####
 st_martin_monthly <- opendengue_to_monthly("SAINT MARTIN")
+quality_control(st_martin_monthly, "SAINT MARTIN", opendengue)
 write.csv(st_martin_monthly, "epi-data/Africa_and_Small_Islands/St_Martin/epi_cases.csv", row.names = F)
-make_country_readme(st_martin_monthly, "St Martin", "epi-data/Africa_and_Small_Islands/St_Martin/")
+make_country_readme(st_martin_monthly, "St Martin", "epi-data/Africa_and_Small_Islands/St_Martin/",
+                    notes = "Large stretches of 0 were present on OpenDengue - may be difficult to fit models but good exercise in sporadic outbreaks")
+segment("epi-data/Africa_and_Small_Islands/St_Martin/epi_cases.csv")
 
 ##### Grenada #####
 grenada_monthly <- opendengue_to_monthly("GRENADA")
+quality_control(grenada_monthly, "GRENADA", opendengue)
 write.csv(grenada_monthly, "epi-data/Africa_and_Small_Islands/Grenada/epi_cases.csv", row.names = F)
-make_country_readme(grenada_monthly, "Grenada", "epi-data/Africa_and_Small_Islands/Grenada/")
+make_country_readme(grenada_monthly, "Grenada", "epi-data/Africa_and_Small_Islands/Grenada/",
+                    notes = "Overall incidence low with sporadic 0s - shouldn't cause overt problems in forecasting")
+segment("epi-data/Africa_and_Small_Islands/Grenada/epi_cases.csv")
 
 ##### Barbados #####
 barbados_monthly <- opendengue_to_monthly("BARBADOS")
+quality_control(barbados_monthly, "BARBADOS", opendengue)
 write.csv(barbados_monthly, "epi-data/Africa_and_Small_Islands/Barbados/epi_cases.csv", row.names = F)
-make_country_readme(barbados_monthly, "Barbados", "epi-data/Africa_and_Small_Islands/Barbados/")
-
+make_country_readme(barbados_monthly, "Barbados", "epi-data/Africa_and_Small_Islands/Barbados/",
+                    notes = "3 month with 0s but these are flush with epidemic trends")
+segment("epi-data/Africa_and_Small_Islands/Barbados/epi_cases.csv")
   
 ###############################################################################
 ##### ASIA
@@ -257,8 +338,12 @@ make_country_readme(barbados_monthly, "Barbados", "epi-data/Africa_and_Small_Isl
 
 ##### Singapore #####
 singapore_monthly <- opendengue_to_monthly("SINGAPORE")
+quality_control(singapore_monthly, "SINGAPORE", opendengue)
 write.csv(singapore_monthly, "epi-data/Asia/Singapore/epi_cases.csv", row.names = F)
-make_country_readme(singapore_monthly, "Singapore", "epi-data/Asia/Singapore/")
+make_country_readme(singapore_monthly, "Singapore", "epi-data/Asia/Singapore/",
+                    notes = "Gap in July, August, Sept, Oct in 2018 present in OpenDengue data")
+segment("epi-data/Asia/Singapore/epi_cases.csv")
+
 
 ##### Indonesia #####
 indonesia_monthly <- opendengue %>%
@@ -279,8 +364,11 @@ indonesia_monthly <- opendengue %>%
   dplyr::ungroup() %>%
   dplyr::distinct() %>%
   dplyr::select(Country, Region, Month, Cases, Spatial_Resolution)
+quality_control(indonesia_monthly, "INDONESIA", dplyr::filter(opendengue, S_res == "Admin1"))
 write.csv(indonesia_monthly, "epi-data/Asia/Indonesia/epi_cases.csv", row.names = F)
-make_country_readme(indonesia_monthly, "Indonesia", "epi-data/Asia/Indonesia/")
+make_country_readme(indonesia_monthly, "Indonesia", "epi-data/Asia/Indonesia/",
+                    notes = "Feb 2016 and Sept 2020 data is only available at Admin1 level, hence missingness")
+segment("epi-data/Asia/Indonesia/epi_cases.csv")
 
 ##### Sri Lanka #####
 srilanka_from_john <- read.csv("epi-data/Asia/Sri_Lanka/dengue_cases_cleaned.csv") %>%
@@ -304,26 +392,42 @@ for (a in adminlevels) {
   
   for (y in years) {
     year_subset <- dplyr::filter(region_subset, Year == y)
-    region_monthly <- wktmo::weekToMonth(region_subset$Cases,
-                                         datStart = region_subset$Date[1]) %>%
+    region_monthly <- wktmo::weekToMonth(year_subset$Cases,
+                                         datStart = year_subset$Date[1]) %>%
       dplyr::transmute(Country = "Sri Lanka",
                        Region = a,
                        Month = yearMonth,
-                       Cases = round(value),
+                       Cases = round_preserve_sum(value),
                        Spatial_Resolution = "Admin 2")
     
     srilanka_monthly <- rbind(srilanka_monthly, region_monthly)
   }
   
 }
+print(sum(srilanka_monthly$Cases))
+print(sum(srilanka_from_john$Cases))
+
 write.csv(srilanka_monthly, "epi-data/Asia/Sri_Lanka/epi_cases.csv", row.names = F)
 make_country_readme(srilanka_monthly, "Sri_Lanka", "epi-data/Asia/Sri_Lanka/")
+segment("epi-data/Asia/Sri_Lanka/epi_cases.csv")
 
 ##### Thailand #####
-thailand_monthly <- opendengue_to_monthly("THAILAND")
+thailand_monthly <- opendengue %>%
+  dplyr::filter(Country == "THAILAND") %>%
+  dplyr::filter(!full_name == "THAILAND") %>%
+  dplyr::mutate(Region = str_to_title(str_remove(full_name, "THAILAND, ")),
+                Month = format(calendar_start_date, "%Y-%m"),
+                Cases = dengue_total,
+                Spatial_Resolution = "Admin 1") %>%
+  dplyr::group_by(Region, Month) %>%
+  dplyr::mutate(Cases = sum(Cases)) %>%
+  dplyr::ungroup() %>%
+  dplyr::distinct() %>%
+  dplyr::select(Country, Region, Month, Cases, Spatial_Resolution)
+quality_control(thailand_monthly, "THAILAND", opendengue)
 write.csv(thailand_monthly, "epi-data/Asia/Thailand/epi_cases.csv", row.names = F)
 make_country_readme(thailand_monthly, "Thailand", "epi-data/Asia/Thailand/")
-
+segment("epi-data/Asia/Thailand/epi_cases.csv")
 #Leftover code from trying to use Yaldas data but it only goes back to 2020 so let's stick with opendengue
 
 #test <- read.csv("epi-data/Asia/Thailand/Dengue_Thailand_Reporting_2020_2025/2020_DF_Reporting_Clean.csv", fileEncoding = "UTF-8", encoding = "UTF-8")
@@ -378,26 +482,31 @@ make_country_readme(thailand_monthly, "Thailand", "epi-data/Asia/Thailand/")
 brazil_infodengue <- read.csv("epi-data/Americas/Brazil/brazil_infodengue.csv") %>%
   dplyr::mutate(Country = "BRAZIL",
                 Date = as.Date(Date) - 7) %>%
-  dplyr::rename(full_name = Municipality, calendar_start_date = Date, dengue_total = Cases)
+  dplyr::rename(full_name = Municipality, calendar_start_date = Date, dengue_total = Cases) %>%
+  dplyr::mutate(S_res = "Admin 2", T_res = "Weekly")
 
 brazil_monthly <- opendengue_to_monthly("BRAZIL", df = brazil_infodengue) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2")
+quality_control(brazil_monthly, "BRAZIL", brazil_infodengue)
 write.csv(brazil_monthly, "epi-data/Americas/Brazil/epi_cases.csv", row.names = F)
-make_country_readme(brazil_monthly, "Brazil", "epi-data/Americas/Brazil/")
-
-#Fine for now but flagging that with this method we do lose cases due to weeks where some municipalities don't report, afaik
-#Actually by making NA = 0, I don't think we lose cases anymore but that opens a different can of worms
+make_country_readme(brazil_monthly, "Brazil", "epi-data/Americas/Brazil/",
+                    notes = "Conversion to monthly loses about 30 cases total, which in a total of 30 million is negligible")
+segment("epi-data/Americas/Brazil/epi_cases.csv")
 
 ##### El Salvador #####
 el_salvador_monthly <- opendengue_to_monthly("EL SALVADOR")
+quality_control(el_salvador_monthly, "EL SALVADOR", opendengue)
 write.csv(el_salvador_monthly, "epi-data/Americas/El_Salvador/epi_cases.csv", row.names = F)
 make_country_readme(el_salvador_monthly, "El Salvador", "epi-data/Americas/El_Salvador/")
+segment("epi-data/Americas/El_Salvador/epi_cases.csv")
 
 ##### Costa Rica #####
 costa_rica_monthly <- opendengue_to_monthly("COSTA RICA")
+quality_control(costa_rica_monthly, "COSTA RICA", opendengue)
 #costa rica has interesting double peaks, not sure why that is
 write.csv(costa_rica_monthly, "epi-data/Americas/Costa_Rica/epi_cases.csv", row.names = F)
 make_country_readme(costa_rica_monthly, "Costa Rica", "epi-data/Americas/Costa_Rica/")
+segment("epi-data/Americas/Costa_Rica/epi_cases.csv")
 
 ##### Peru #####
 peru_fromCesar <- read.csv("epi-data/Americas/Peru/peru_fromcesar.csv") %>%
@@ -450,12 +559,14 @@ for (a in adminlevels) {
     peru_monthly <- rbind(peru_monthly, region_monthly)
   }
 }
-
 peru_monthly <- peru_monthly %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2")
+sum(peru_fromCesar$dengue_total)
+sum(peru_monthly$Cases)
+
 write.csv(peru_monthly, "epi-data/Americas/Peru/epi_cases.csv", row.names = F)
 make_country_readme(peru_monthly, "Peru", "epi-data/Americas/Peru/")
-
+segment("epi-data/Americas/Peru/epi_cases.csv")
 
 ##### Mexico #####
 mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.csv"),
@@ -463,7 +574,12 @@ mexico_gob_raw <- rbind(read.csv("epi-data/Americas/Mexico/dengue_abierto_2025.c
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2023.csv"),
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2022.csv"),
                         read.csv("epi-data/Americas/Mexico/dengue_abierto_2021.csv"),
-                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2020.csv")) %>%
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_2020.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_Jan23.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_jan25.csv"),
+                        read.csv("epi-data/Americas/Mexico/dengue_abierto_Feb24.csv")) %>%
+  dplyr::select(!FECHA_ACTUALIZACION) %>%
+  dplyr::distinct() %>%
   dplyr::group_by(ENTIDAD_ASIG, MUNICIPIO_ASIG, FECHA_SIGN_SINTOMAS) %>%
   dplyr::mutate(MUNICIPIO_ASIG = str_pad(MUNICIPIO_ASIG, width = 3, pad = "0"),
                 ENTIDAD_ASIG = str_pad(ENTIDAD_ASIG, width = 2, pad = "0")) %>%
@@ -500,16 +616,18 @@ mexico_monthly <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
   dplyr::mutate(Spatial_Resolution = "Admin 2") %>%
   dplyr::rename(Region = Municipality) %>%
   dplyr::mutate(Month_For_Plotting = as.Date(paste0(Month, "-01")))
-make_country_readme(mexico_monthly, "Mexico", "epi-data/Americas/Mexico/")
+write.csv(mexico_monthly, "epi-data/Americas/Mexico/epi_cases.csv", row.names = F)
+make_country_readme(mexico_monthly, "Mexico", "epi-data/Americas/Mexico/",
+                    notes = c("MEXICO GAPS \n", "On further investigation the data available on the GOB Mexico site is commonly missing december. 
+                              The last report from each year is early in the month and typically only contains cases from november + very early december, and the report from the next year (jan, fec) doesn't go back to december either."))
 
 common_munips <- unique(mexico_monthly_temporary$Region)
-sample_munips <- sample(common_munips, 50)
+sample_munips <- sample(common_munips, 100)
 filtered_mexico <- dplyr::filter(mexico_monthly_temporary, Region %in% sample_munips)
 
-ggplot(filtered_mexico, aes(x = Month_For_Plotting, y = Cases, group = Region)) +
-  geom_line() +
-  facet_wrap(~Region, scales = "free_y")
-
+ggplot(mexico_monthly, aes(x = Month_For_Plotting, y = Cases, group = Region)) +
+  geom_bar(aes(fill = Region), stat = "identity", show.legend = F)
+segment("epi-data/Americas/Mexico/epi_cases.csv")
 
 
 

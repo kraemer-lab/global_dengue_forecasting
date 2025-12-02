@@ -1,12 +1,15 @@
 # Puerto Rico
 
 
-**Generated:** 2025-10-31 17:26:42
+**Generated:** 2025-12-02 16:29:59
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
-- **Total Cases:** 12193
+- **Total Cases:** 12191
+
+## Notes
+- Stretch of zeros from 2017-01 to 2019-09, this is present as 0s on OpenDengue source
 
 ## Plot
 
@@ -30,8 +33,8 @@
 'data.frame':	121 obs. of  5 variables:
  $ Country           : chr  "PUERTO RICO" "PUERTO RICO" "PUERTO RICO" "PUERTO RICO" ...
  $ Region            : chr  "PUERTO RICO" "PUERTO RICO" "PUERTO RICO" "PUERTO RICO" ...
- $ Month             : Date, format: "2014-12-01" "2015-01-01" ...
- $ Cases             : num  123 297 143 209 92 124 137 117 162 210 ...
+ $ Month             : Date, format: "2014-12-01" "2015-01-01" "2015-02-01" "2015-03-01" ...
+ $ Cases             : num  123 297 143 209 92 124 137 116 162 210 ...
  $ Spatial_Resolution: chr  "Admin0" "Admin0" "Admin0" "Admin0" ...
 ```
 

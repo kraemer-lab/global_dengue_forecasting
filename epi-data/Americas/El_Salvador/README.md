@@ -1,12 +1,12 @@
 # El Salvador
 
 
-**Generated:** 2025-10-31 17:34:39
+**Generated:** 2025-12-02 16:47:29
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
-- **Total Cases:** 141423
+- **Total Cases:** 141427
 
 ## Plot
 
@@ -30,7 +30,7 @@
 'data.frame':	121 obs. of  5 variables:
  $ Country           : chr  "EL SALVADOR" "EL SALVADOR" "EL SALVADOR" "EL SALVADOR" ...
  $ Region            : chr  "EL SALVADOR" "EL SALVADOR" "EL SALVADOR" "EL SALVADOR" ...
- $ Month             : Date, format: "2014-12-01" "2015-01-01" ...
+ $ Month             : Date, format: "2014-12-01" "2015-01-01" "2015-02-01" "2015-03-01" ...
  $ Cases             : num  97 1227 311 848 1061 ...
  $ Spatial_Resolution: chr  "Admin0" "Admin0" "Admin0" "Admin0" ...
 ```

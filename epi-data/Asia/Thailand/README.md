@@ -1,13 +1,13 @@
 # Thailand
 
 
-**Generated:** 2025-11-26 12:36:04
+**Generated:** 2025-12-02 16:39:46
 
 ## Summary
 
-- **Spatial Resolution:** Admin1
-- **Total Cases:** 393201
-- **Region Names:** RATCHABURI, PATHUM THANI, AMNAT CHAROEN, CHONBURI, SI SAKET, KRABI, PHICHIT, ROI ET, BUNGKAN, RANONG, PHUKET, CHIANG MAI, PHANGNGA, YASOTHON, MAE HONG SON, YALA, SAMUT SAKHON, TRANG, NAKHON PHANOM, TRAD, NARATHIWAT, PHATTHALUNG, SA KAEO, BURIRAM, ANG THONG, PHRA NAKHON SI AYUDHYA, UBON RATCHATHANI, SONGKHLA, CHUMPHON, CHAINAT, SURIN, UDON THANI, SAKON NAKHON, LAMPHUN, NONTHABURI, BANGKOK, NAKHON RATCHASIMA, SUPHANBURI, SATUN, PHAYAO, SUKHOTHAI, CHANTHABURI, CHACHOENGSAO, PRACHUAP KHILIKHAN, PHETCHABUN, MAHA SARAKHAM, KALASIN, KAMPAENG PHET, NAKHON SAWAN, LAMPANG, SURAT THANI, UTHAI THANI, KHON KAEN, NAKHON NAYOK, CHIANG RAI, SAMUT PRAKARN, SAMUT SONGKHAM, CHAIYAPHUM, PATTANI, LOPBURI, MUKDAHAN, TAK, PHRAE, NAKHON PATHOM, UTTARADIT, KANCHANABURI, NONG BUA LAMPHU, PHACHINBURI, NAN, PHETCHABURI...
+- **Spatial Resolution:** Admin 1
+- **Total Cases:** 393198
+- **Region Names:** Ratchaburi, Pathum Thani, Amnat Charoen, Chonburi, Si Saket, Krabi, Phichit, Roi Et, Bungkan, Ranong, Phuket, Chiang Mai, Phangnga, Yasothon, Mae Hong Son, Yala, Samut Sakhon, Trang, Nakhon Phanom, Trad, Narathiwat, Phatthalung, Sa Kaeo, Buriram, Ang Thong, Phra Nakhon Si Ayudhya, Ubon Ratchathani, Songkhla, Chumphon, Chainat, Surin, Udon Thani, Sakon Nakhon, Lamphun, Nonthaburi, Bangkok, Nakhon Ratchasima, Suphanburi, Satun, Phayao, Sukhothai, Chanthaburi, Chachoengsao, Prachuap Khilikhan, Phetchabun, Maha Sarakham, Kalasin, Kampaeng Phet, Nakhon Sawan, Lampang, Surat Thani, Uthai Thani, Khon Kaen, Nakhon Nayok, Chiang Rai, Samut Prakarn, Samut Songkham, Chaiyaphum, Pattani, Lopburi, Mukdahan, Tak, Phrae, Nakhon Pathom, Uttaradit, Kanchanaburi, Nong Bua Lamphu, Phachinburi, Nan, Phetchaburi...
 
 ## Plot
 
@@ -16,24 +16,26 @@
 ## Sample Epi Data
 
 ```
-   Country     Region      Month Cases Spatial_Resolution
-1 THAILAND RATCHABURI 2015-01-01    53             Admin1
-2 THAILAND RATCHABURI 2015-02-01    60             Admin1
-3 THAILAND RATCHABURI 2015-03-01   147             Admin1
-4 THAILAND RATCHABURI 2015-04-01   138             Admin1
-5 THAILAND RATCHABURI 2015-05-01   113             Admin1
-6 THAILAND RATCHABURI 2015-06-01    85             Admin1
+# A tibble: 6 × 5
+  Country  Region        Month      Cases Spatial_Resolution
+  <chr>    <chr>         <date>     <dbl> <chr>             
+1 THAILAND Ratchaburi    2015-01-01    53 Admin 1           
+2 THAILAND Pathum Thani  2015-01-01    11 Admin 1           
+3 THAILAND Amnat Charoen 2015-01-01     1 Admin 1           
+4 THAILAND Chonburi      2015-01-01    64 Admin 1           
+5 THAILAND Si Saket      2015-01-01     9 Admin 1           
+6 THAILAND Krabi         2015-01-01    21 Admin 1           
 ```
 
 ## Structure (str)
 
 ```
-'data.frame':	8855 obs. of  5 variables:
- $ Country           : chr  "THAILAND" "THAILAND" "THAILAND" "THAILAND" ...
- $ Region            : chr  "RATCHABURI" "RATCHABURI" "RATCHABURI" "RATCHABURI" ...
- $ Month             : Date, format: "2015-01-01" "2015-02-01" "2015-03-01" "2015-04-01" ...
- $ Cases             : num  53 60 147 138 113 85 308 520 593 514 ...
- $ Spatial_Resolution: chr  "Admin1" "Admin1" "Admin1" "Admin1" ...
+tibble [7,392 × 5] (S3: tbl_df/tbl/data.frame)
+ $ Country           : chr [1:7392] "THAILAND" "THAILAND" "THAILAND" "THAILAND" ...
+ $ Region            : chr [1:7392] "Ratchaburi" "Pathum Thani" "Amnat Charoen" "Chonburi" ...
+ $ Month             : Date[1:7392], format: "2015-01-01" "2015-01-01" "2015-01-01" "2015-01-01" ...
+ $ Cases             : num [1:7392] 53 11 1 64 9 21 0 10 0 17 ...
+ $ Spatial_Resolution: chr [1:7392] "Admin 1" "Admin 1" "Admin 1" "Admin 1" ...
 ```
 
 _This README was generated automatically from the provided data frame._

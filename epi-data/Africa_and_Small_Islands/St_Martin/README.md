@@ -1,12 +1,15 @@
 # St Martin
 
 
-**Generated:** 2025-10-31 17:26:42
+**Generated:** 2025-12-02 16:30:08
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
-- **Total Cases:** 5594
+- **Total Cases:** 5589
+
+## Notes
+Large stretches of 0 were present on OpenDengue - may be difficult to fit models but good exercise in sporadic outbreaks
 
 ## Plot
 
@@ -30,7 +33,7 @@
 'data.frame':	121 obs. of  5 variables:
  $ Country           : chr  "SAINT MARTIN" "SAINT MARTIN" "SAINT MARTIN" "SAINT MARTIN" ...
  $ Region            : chr  "SAINT MARTIN" "SAINT MARTIN" "SAINT MARTIN" "SAINT MARTIN" ...
- $ Month             : Date, format: "2014-12-01" "2015-01-01" ...
+ $ Month             : Date, format: "2014-12-01" "2015-01-01" "2015-02-01" "2015-03-01" ...
  $ Cases             : num  0 106 119 62 0 0 0 6 11 5 ...
  $ Spatial_Resolution: chr  "Admin0" "Admin0" "Admin0" "Admin0" ...
 ```

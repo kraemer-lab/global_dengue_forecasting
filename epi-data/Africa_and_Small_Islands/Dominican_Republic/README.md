@@ -1,15 +1,15 @@
 # Dominican Republic
 
 
-**Generated:** 2025-12-02 15:38:24
+**Generated:** 2025-12-02 16:29:53
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
-- **Total Cases:** 103552
+- **Total Cases:** 103551
 
 ## Notes
-- One less case in the monthly due to assignment to 2014
+- One less case in the monthly due to rounding in week to month (1 in 10,0000+)
 
 ## Plot
 

@@ -1,12 +1,12 @@
 # Sri_Lanka
 
 
-**Generated:** 2025-11-25 16:52:21
+**Generated:** 2025-12-02 16:32:35
 
 ## Summary
 
 - **Spatial Resolution:** Admin 2
-- **Total Cases:** 6725961
+- **Total Cases:** 611435
 - **Region Names:** Colombo, Gampaha, Kalutara, Kandy, Matale, Nuwara Eliya, Galle, Hambantota, Matara, Jaffna, Kilinochchi, Mannar, Vavuniya, Mullaitivu, Batticaloa, Ampara, Trincomalee, Kurunegala, Puttalam, Anuradhapura, Polonnaruwa, Badulla, Monaragala, Ratnapura, Kegalle, Kalmunai
 
 ## Plot
@@ -22,13 +22,13 @@
 3 Sri Lanka Colombo 2015-02-01  1191            Admin 2
 4 Sri Lanka Colombo 2015-03-01   584            Admin 2
 5 Sri Lanka Colombo 2015-04-01   287            Admin 2
-6 Sri Lanka Colombo 2015-05-01   431            Admin 2
+6 Sri Lanka Colombo 2015-05-01   432            Admin 2
 ```
 
 ## Structure (str)
 
 ```
-'data.frame':	37180 obs. of  5 variables:
+'data.frame':	3588 obs. of  5 variables:
  $ Country           : chr  "Sri Lanka" "Sri Lanka" "Sri Lanka" "Sri Lanka" ...
  $ Region            : chr  "Colombo" "Colombo" "Colombo" "Colombo" ...
  $ Month             : Date, format: "2014-12-01" "2015-01-01" "2015-02-01" "2015-03-01" ...
