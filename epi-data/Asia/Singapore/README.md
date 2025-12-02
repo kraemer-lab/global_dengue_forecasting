@@ -8,6 +8,10 @@
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 155279
 
+
+## Notes
+- Gap in 2018 is present in the reported data from OpenDengue, i.e. not an artefact of processing
+
 ## Plot
 
 ![](epi_plot.png)
