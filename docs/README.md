@@ -578,6 +578,8 @@ Variables (units, description)
 - VUL_socioeconomic_deprivation: Index of socioeconomic deprivation
 - VUL_socioeconomic_inequality: Index of socioeconomic inequality
 
+*Note*: One municipality for Brazil (Fernando de Noronha), which is an archipelago off the coast has no data from CCVI.
+
 If using this dataset, please cite:
 
 > Mittermaier, D; Merschroth, S; Šedová, B; Auer, C; Bohne, T; Ferri, S;
