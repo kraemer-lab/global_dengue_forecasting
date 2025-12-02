@@ -1,12 +1,15 @@
 # Dominican Republic
 
 
-**Generated:** 2025-12-02 15:34:08
+**Generated:** 2025-12-02 15:38:24
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 103552
+
+## Notes
+- One less case in the monthly due to assignment to 2014
 
 ## Plot
 
@@ -15,7 +18,13 @@
 ## Sample Epi Data
 
 ```
-No rows in data.
+             Country             Region      Month Cases Spatial_Resolution
+1 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2014-12-01    21             Admin0
+2 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2015-01-01   273             Admin0
+3 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2015-02-01   342             Admin0
+4 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2015-03-01   432             Admin0
+5 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2015-04-01   394             Admin0
+6 DOMINICAN REPUBLIC DOMINICAN REPUBLIC 2015-05-01   510             Admin0
 ```
 
 ## Structure (str)
