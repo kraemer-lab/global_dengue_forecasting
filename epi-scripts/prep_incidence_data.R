@@ -145,7 +145,7 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6, notes = NA) {
     )
   }
   
-  if (is.na(notes)) {
+  if (!is.na(notes)) {
     info_lines <- c(info_lines, "", "## Notes", notes)
   }
   

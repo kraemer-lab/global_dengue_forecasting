@@ -1,13 +1,18 @@
 # Mexico
 
 
-**Generated:** 2025-12-02 17:43:50
+**Generated:** 2025-12-02 17:46:37
 
 ## Summary
 
 - **Spatial Resolution:** Admin 2
 - **Total Cases:** 1920513
 - **Region Names:** 17012, 22013, 28038, 18017, 14120, 12001, 12075, 30116, 20467, 14015, 12042, 12029, 14067, 06002, 27004, 07101, 31008, 14098, 25013, 17006, 30191, 12027, 23005, 30193, 07089, 17030, 28003, 25011, 05033, 12035, 31050, 30105, 14039, 12059, 25006, 04002, 30181, 14043, 20324, 20334, 16081, 14037, 12044, 12021, 28009, 16059, 27005, 27016, 18020, 16102, 16052, 14021, 27014, 12022, 18004, 20184, 27010, 31101, 30131, 07041, 17007, 20399, 14083, 06007, 16075, 14101, 12073, 20482, 16011, 30108...
+
+## Notes
+MEXICO GAPS 
+ On further investigation the data available on the GOB Mexico site is commonly missing december. 
+                              The last report from each year is early in the month and typically only contains cases from november + very early december, and the report from the next year (jan, fec) doesn't go back to december either.
 
 ## Plot
 

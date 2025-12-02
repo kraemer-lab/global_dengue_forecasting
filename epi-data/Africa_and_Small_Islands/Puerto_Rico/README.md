@@ -1,12 +1,15 @@
 # Puerto Rico
 
 
-**Generated:** 2025-12-02 17:42:37
+**Generated:** 2025-12-02 17:45:58
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 12191
+
+## Notes
+- Stretch of zeros from 2017-01 to 2019-09, this is present as 0s on OpenDengue source
 
 ## Plot
 

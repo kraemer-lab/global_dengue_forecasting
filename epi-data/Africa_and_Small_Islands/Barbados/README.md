@@ -1,12 +1,15 @@
 # Barbados
 
 
-**Generated:** 2025-12-02 17:42:47
+**Generated:** 2025-12-02 17:46:08
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 7069
+
+## Notes
+3 month with 0s but these are flush with epidemic trends
 
 ## Plot
 

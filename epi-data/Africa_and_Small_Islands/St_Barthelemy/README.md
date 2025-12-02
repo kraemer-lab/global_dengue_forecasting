@@ -1,12 +1,15 @@
 # St Barthelemy
 
 
-**Generated:** 2025-12-02 17:42:40
+**Generated:** 2025-12-02 17:46:01
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 2696
+
+## Notes
+Large stretches of 0 were present on OpenDengue - may be difficult to fit models but good exercise in sporadic outbreaks
 
 ## Plot
 

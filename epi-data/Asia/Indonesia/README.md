@@ -1,13 +1,16 @@
 # Indonesia
 
 
-**Generated:** 2025-12-02 17:42:54
+**Generated:** 2025-12-02 17:46:14
 
 ## Summary
 
 - **Spatial Resolution:** Admin 1
 - **Total Cases:** 1260467
 - **Region Names:** Aceh, Babel, Bali, Banten, Bengkulu, D.i Yogya, Dki Jakarta, Gorontalo, Jambi, Jawa Barat, Jawa Tengah, Jawa Timur, Kalimantan Barat, Kalimantan Selata, Kalimantan Tengah, Kalimantan Timur, Kepulauan Riau, Lampung, Maluku, Maluku Utara, Nusa Tenggara Barat, Nusa Tenggara Timur, Papua, Papua Barat, Riau, Sulawesi Barat, Sulawesi Selata, Sulawesi Tengah, Sulawesi Tenggara, Sulawesi Utara, Sumatera Barat, Sumatera Selata, Sumatera Utara
+
+## Notes
+Feb 2016 and Sept 2020 data is only available at Admin1 level, hence missingness
 
 ## Plot
 

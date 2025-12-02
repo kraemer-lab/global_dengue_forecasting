@@ -1,13 +1,16 @@
 # Thailand
 
 
-**Generated:** 2025-12-02 17:43:29
+**Generated:** 2025-12-02 17:46:19
 
 ## Summary
 
 - **Spatial Resolution:** Admin 1
 - **Total Cases:** 393198
 - **Region Names:** Ratchaburi, Pathum Thani, Amnat Charoen, Chonburi, Si Saket, Krabi, Phichit, Roi Et, Bungkan, Ranong, Phuket, Chiang Mai, Phangnga, Yasothon, Mae Hong Son, Yala, Samut Sakhon, Trang, Nakhon Phanom, Trad, Narathiwat, Phatthalung, Sa Kaeo, Buriram, Ang Thong, Phra Nakhon Si Ayudhya, Ubon Ratchathani, Songkhla, Chumphon, Chainat, Surin, Udon Thani, Sakon Nakhon, Lamphun, Nonthaburi, Bangkok, Nakhon Ratchasima, Suphanburi, Satun, Phayao, Sukhothai, Chanthaburi, Chachoengsao, Prachuap Khilikhan, Phetchabun, Maha Sarakham, Kalasin, Kampaeng Phet, Nakhon Sawan, Lampang, Surat Thani, Uthai Thani, Khon Kaen, Nakhon Nayok, Chiang Rai, Samut Prakarn, Samut Songkham, Chaiyaphum, Pattani, Lopburi, Mukdahan, Tak, Phrae, Nakhon Pathom, Uttaradit, Kanchanaburi, Nong Bua Lamphu, Phachinburi, Nan, Phetchaburi...
+
+## Notes
+tried to use Yaldas data but it only goes back to 2020 so let's stick with opendengue
 
 ## Plot
 

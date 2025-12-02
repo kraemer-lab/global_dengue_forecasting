@@ -1,12 +1,15 @@
 # Grenada
 
 
-**Generated:** 2025-12-02 17:42:45
+**Generated:** 2025-12-02 17:46:05
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 2973
+
+## Notes
+Overall incidence low with sporadic 0s - shouldn't cause overt problems in forecasting
 
 ## Plot
 
