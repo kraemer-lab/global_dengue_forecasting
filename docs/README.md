@@ -201,9 +201,10 @@ data for all the countries listed above.
 13. spe12                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
 14. surv_wmean                 BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
 15. swvl1                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
-16. w_piped                    BRA DOM IDN LKA MEX PER SLV THA
-17. elninossta                 global
-18. pandemic_phase             global
+16. urban                      BLM BRA BRB CRI DOM GRD IDN LKA MAF MEX PER PRI SGP SLV THA
+17. w_piped                    BRA DOM IDN LKA MEX PER SLV THA
+18. elninossta                 global
+19. pandemic_phase             global
 ```
 
 
@@ -544,9 +545,6 @@ If using this dataset, please cite:
 > DOI:10.5258/SOTON/WP00840
 
 ### urban
-
-> [!WARNING]
-> This dataset is experimental
 
 - *Dataset*: Fraction of urban areas
 - *Temporal resolution*: static
