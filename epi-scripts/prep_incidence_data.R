@@ -145,7 +145,7 @@ make_country_readme <- function(df, title, out_dir, sample_n = 6, notes = NA) {
     )
   }
   
-  if (any(is.na(notes))) {
+  if (is.na(notes)) {
     info_lines <- c(info_lines, "", "## Notes", notes)
   }
   
@@ -426,7 +426,8 @@ thailand_monthly <- opendengue %>%
   dplyr::select(Country, Region, Month, Cases, Spatial_Resolution)
 quality_control(thailand_monthly, "THAILAND", opendengue)
 write.csv(thailand_monthly, "epi-data/Asia/Thailand/epi_cases.csv", row.names = F)
-make_country_readme(thailand_monthly, "Thailand", "epi-data/Asia/Thailand/")
+make_country_readme(thailand_monthly, "Thailand", "epi-data/Asia/Thailand/",
+                    notes = "tried to use Yaldas data but it only goes back to 2020 so let's stick with opendengue")
 segment("epi-data/Asia/Thailand/epi_cases.csv")
 #Leftover code from trying to use Yaldas data but it only goes back to 2020 so let's stick with opendengue
 
@@ -618,8 +619,8 @@ mexico_monthly <- rbind(mexico_gob_raw, mexico_fromJohn) %>%
   dplyr::mutate(Month_For_Plotting = as.Date(paste0(Month, "-01")))
 write.csv(mexico_monthly, "epi-data/Americas/Mexico/epi_cases.csv", row.names = F)
 make_country_readme(mexico_monthly, "Mexico", "epi-data/Americas/Mexico/",
-                    notes = c("MEXICO GAPS \n", "On further investigation the data available on the GOB Mexico site is commonly missing december. 
-                              The last report from each year is early in the month and typically only contains cases from november + very early december, and the report from the next year (jan, fec) doesn't go back to december either."))
+                    notes = "MEXICO GAPS \n On further investigation the data available on the GOB Mexico site is commonly missing december. 
+                              The last report from each year is early in the month and typically only contains cases from november + very early december, and the report from the next year (jan, fec) doesn't go back to december either.")
 
 common_munips <- unique(mexico_monthly_temporary$Region)
 sample_munips <- sample(common_munips, 100)

@@ -1,15 +1,12 @@
 # Singapore
 
 
-**Generated:** 2025-12-02 16:30:19
+**Generated:** 2025-12-02 17:42:50
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 155274
-
-## Notes
-Gap in July, August, Sept, Oct in 2018 present in OpenDengue data
 
 ## Plot
 

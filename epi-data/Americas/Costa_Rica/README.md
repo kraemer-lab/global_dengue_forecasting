@@ -1,12 +1,15 @@
 # Costa Rica
 
 
-**Generated:** 2025-12-02 16:47:34
+**Generated:** 2025-12-02 17:43:38
 
 ## Summary
 
 - **Spatial Resolution:** Admin 0
 - **Total Cases:** 143123
+
+## Notes
+NA
 
 ## Plot
 
