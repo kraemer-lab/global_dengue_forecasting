@@ -38,9 +38,14 @@ guidelines for each dataset are also provided.
 
 ### Geometry
 
-Geometry data is available in the `data/geometry` folder of this repository.
+Geometry data is available in the [`data/geometry`](../data/geometry) folder of this repository.
 Certain files are not re-distributed here due to licensing issues or large file
 sizes. Use `./src/geometry/all.sh` to download.
+
+The `region` coordinate in the zonalstats files (.zs.nc) correspond to a
+**unique ID column** from shapefiles in this folder. The configuration
+of shapefiles and unique ID columns is specified in
+[`geoglue-config.toml`](../geoglue-config.toml).
 
 ### Population data
 
@@ -143,7 +148,7 @@ If using this dataset, please cite:
 > (C3S) Climate Data Store (CDS), DOI: 10.24381/cds.f17050d7 (Accessed on
 > 2025-11-18)
 
-### seasonal_farecast_monthly
+### seasonal_forecast_monthly
 
 - *Dataset*: Seasonal monthly forecasts (Copernicus)
 - *Temporal resolution*: monthly
