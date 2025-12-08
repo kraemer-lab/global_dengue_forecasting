@@ -49,7 +49,7 @@ of shapefiles and unique ID columns is specified in
 
 ### Population data
 
-Population data is generally not required unless you want to reproduce the
+Population raster data is generally not required unless you want to reproduce the
 zonal statistics files. To get WorldPop data, use `./src/raw/worldpop.sh`
 
 ## NetCDF files
