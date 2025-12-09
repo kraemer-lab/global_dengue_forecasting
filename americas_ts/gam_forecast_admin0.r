@@ -1,5 +1,5 @@
 # ==============================================================================
-# GAM-based Dengue Forecasting for El Salvador
+# GAM-based Dengue Forecasting for Admin0 Countries
 # Direct multi-horizon forecasting with climate covariates
 # ==============================================================================
 library(data.table)
@@ -86,20 +86,55 @@ process_nc <- function(file_path, var_prefix = "") {
 }
 
 # ==============================================================================
+# SELECT COUNTRY CODE - uncomment appropriate 
+# ==============================================================================
+# Dominican Republic
+#country_code <- "DOM"
+
+# Puerto Rico
+#country_code <- "PRI" 
+
+# Saint Barthelemy
+#country_code <- "BLM" 
+
+# Saint Martin (French part)
+#country_code <- "MAF"
+
+# Grenada
+#country_code <- "GRD"
+
+# Barbados
+#country_code <- "BRB"
+
+# El Salvador
+country_code <- "SLV"
+
+# Costa Rica
+#country_code <- "CRI"
+
+# Singapore
+#country_code <- "SGP"
+
+# Sri Lanka
+#country_code <- "LKA"
+
+
+
+# ==============================================================================
 # DATA LOADING AND PREPARATION
 # ==============================================================================
 
-load_and_merge_data <- function(data_dir = "../Dengue/data") {
+load_and_merge_data <- function(data_dir = "../Dengue/data", c_code = country_code) {
     # Load epidemiological data
-    dt_epi <- data.table(read.csv(file.path(data_dir, "SLV_epi_training.csv")))
+    dt_epi <- data.table(read.csv(file.path(data_dir, paste0(country_code, "_epi_training.csv"))))
     dt_epi[, Date := get_eom(Month)]
     dt_epi[, Month := NULL]
 
     # Load covariates
-    dt_pop <- process_nc(file.path(data_dir, "SLV-population.zs.nc"), var_prefix = "")
-    dt_gdp <- process_nc(file.path(data_dir, "SLV-gdp_pc.zs.nc"), var_prefix = "gdp_")
-    dt_climate <- process_nc(file.path(data_dir, "SLV-reanalysis_monthly.zs.nc"), var_prefix = "reanalysis_")
-    dt_spe <- process_nc(file.path(data_dir, "SLV-spe06.zs.nc"), var_prefix = "")
+    dt_pop <- process_nc(file.path(data_dir, paste0(c_code, "-population.zs.nc")), var_prefix = "")
+    dt_gdp <- process_nc(file.path(data_dir, paste0(c_code, "-gdp_pc.zs.nc")), var_prefix = "gdp_")
+    dt_climate <- process_nc(file.path(data_dir, paste0(c_code, "-reanalysis_monthly.zs.nc")), var_prefix = "reanalysis_")
+    dt_spe <- process_nc(file.path(data_dir, paste0(c_code, "-spe06.zs.nc")), var_prefix = "")
 
     # Merge
     dt_final <- dt_epi
@@ -174,25 +209,24 @@ fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) 
 
 # Generate predictions for a single forecast
 forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
-    predictions <- list()
-
-    for (h in horizons) {
-        model_key <- paste0("h", h)
-        if (!is.null(models[[model_key]])) {
-            pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
-
-            predictions[[paste0("h", h)]] <- list(
-                horizon = h,
-                target_date = cutoff_date %m+% months(h),
-                mean = pred$fit,
-                se = pred$se.fit
-            )
-        }
+  predictions <- list()
+  
+  for (h in horizons) {
+    model_key <- paste0("h", h)
+    if (!is.null(models[[model_key]])) {
+      pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
+      
+      predictions[[paste0("h", h)]] <- list(
+        horizon = h,
+        target_date = get_eom(cutoff_date %m+% months(h)),
+        mean = pred$fit,
+        se = pred$se.fit
+      )
     }
-
-    return(predictions)
+  }
+  
+  return(predictions)
 }
-
 # ==============================================================================
 # ROLLING ORIGIN FORECASTING
 # ==============================================================================
@@ -274,14 +308,21 @@ results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1
 cat("\nForecasting complete!\n")
 cat("Total forecasts generated:", nrow(results), "\n")
 
+
 # Calculate simple metrics
 results[, residual := predicted - observed]
 results[, abs_error := abs(residual)]
+# Un-logged
+results[, unlog_residual := (exp(predicted) - exp(observed))]
+results[, unlog_abs_error := abs(unlog_residual)]
 
 metrics <- results[!is.na(observed), .(
   MAE = mean(abs_error),
   RMSE = sqrt(mean(residual^2)),
   R2 = cor(predicted, observed)^2,
+  unlog_MAE = mean(unlog_abs_error),
+  unlog_RMSE = sqrt(mean(unlog_residual^2)),
+  unlog_R2 = cor(exp(predicted), exp(observed))^2,
   n = .N
 ), by = horizon]
 
