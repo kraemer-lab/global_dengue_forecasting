@@ -197,58 +197,60 @@ forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
 # ROLLING ORIGIN FORECASTING
 # ==============================================================================
 
-rolling_forecast <- function(dt_data, region_id, forecast_dates, horizons = c(1, 3, 6)) {
-    # Subset to region
-    dt_region <- copy(dt_data[Region == region_id][order(Date)])
-
-    # Create lagged targets using data.table::shift
-    for (h in horizons) {
-        target_col <- paste0("target_", h, "m")
-        dt_region[, (target_col) := data.table::shift(log_cases, n = h, type = "lead")]
-    }
-
-    # Storage for results
+rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1, 3, 6)) {
     all_forecasts <- list()
 
-    for (cutoff in forecast_dates) {
-        cutoff_date <- as.Date(cutoff)
+    for (region_id in region_ids) {
+        dt_region <- copy(dt_data[Region == region_id][order(Date)])
+        if (nrow(dt_region) == 0) next
 
-        # Training data: up to cutoff
-        dt_train <- dt_region[Date <= cutoff_date]
-
-        # Check minimum training data
-        if (nrow(dt_train) < 24) next
-
-        # Fit models for each horizon
-        models <- list()
+        # Create lagged targets using data.table::shift
         for (h in horizons) {
-            models[[paste0("h", h)]] <- fit_gam_horizon(dt_train, h)
+            target_col <- paste0("target_", h, "m")
+            dt_region[, (target_col) := data.table::shift(log_cases, n = h, type = "lead")]
         }
 
-        # Generate forecasts
-        new_data <- dt_region[Date == cutoff_date]
-        if (nrow(new_data) == 0) next
+        for (cutoff in forecast_dates) {
+            cutoff_date <- as.Date(cutoff)
 
-        preds <- forecast_gam(models, new_data, cutoff_date, horizons)
+            # Training data: up to cutoff
+            dt_train <- dt_region[Date <= cutoff_date]
 
-        # Store results
-        for (pred in preds) {
-            # Get observed value
-            obs_row <- dt_region[Date == pred$target_date]
-            obs_val <- if (nrow(obs_row) > 0) obs_row$log_cases else NA_real_
+            # Check minimum training data
+            if (nrow(dt_train) < 24) next
 
-            all_forecasts[[length(all_forecasts) + 1]] <- data.table(
-                Region = region_id,
-                forecast_date = cutoff_date,
-                target_date = pred$target_date,
-                horizon = pred$horizon,
-                predicted = pred$mean,
-                se = pred$se,
-                observed = obs_val
-            )
+            # Fit models for each horizon
+            models <- list()
+            for (h in horizons) {
+                models[[paste0("h", h)]] <- fit_gam_horizon(dt_train, h)
+            }
+
+            # Generate forecasts
+            new_data <- dt_region[Date == cutoff_date]
+            if (nrow(new_data) == 0) next
+
+            preds <- forecast_gam(models, new_data, cutoff_date, horizons)
+
+            # Store results
+            for (pred in preds) {
+                # Get observed value
+                obs_row <- dt_region[Date == pred$target_date]
+                obs_val <- if (nrow(obs_row) > 0) obs_row$log_cases else NA_real_
+
+                all_forecasts[[length(all_forecasts) + 1]] <- data.table(
+                    Region = region_id,
+                    forecast_date = cutoff_date,
+                    target_date = pred$target_date,
+                    horizon = pred$horizon,
+                    predicted = pred$mean,
+                    se = pred$se,
+                    observed = obs_val
+                )
+            }
         }
     }
 
+    if (!length(all_forecasts)) return(data.table())
     return(rbindlist(all_forecasts))
 }
 
@@ -259,11 +261,13 @@ cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
-# Select test region and dates
-test_region <- unique(dt_data$Region)[200]
+# Select test region(s) and dates
+test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # All of Sergipe state
+test_region <- test_region[1:5] # first 5 municipalities
+
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
-cat("\nRunning forecasts for region", test_region, "...\n")
+cat("\nRunning forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
 cat("Number of forecast dates:", length(forecast_dates), "\n")
 
 # Run rolling forecasts
