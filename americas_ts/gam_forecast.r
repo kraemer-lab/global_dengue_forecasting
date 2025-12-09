@@ -286,4 +286,5 @@ metrics <- results[!is.na(observed), .(
 cat("\nPerformance by horizon:\n")
 print(metrics)
 
-return(list(forecasts = results, metrics = metrics, data = dt_data))
+results = list(forecasts = results, metrics = metrics, data = dt_data)
+results
