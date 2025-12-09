@@ -126,15 +126,33 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
 add_ns_columns <- function(data, var, df, prefix, boundary = NULL, knots = NULL) {
     x <- data[[var]]
     if (is.null(boundary)) boundary <- range(x, na.rm = TRUE)
-    ns_obj <- ns(x, df = df, Boundary.knots = boundary, knots = knots)
-    if (is.null(knots)) knots <- attr(ns_obj, "knots")
+
+    x_finite <- x[is.finite(x)]
+    df_eff <- df
+
+    if (is.null(knots)) {
+        # Lower effective df if data have limited unique values
+        df_eff <- min(df, max(1L, length(unique(x_finite)) - 1L))
+
+        if (df_eff > 1L) {
+            # Interior knots from inner quantiles to stay off the boundaries
+            n_int <- df_eff - 1L
+            probs <- if (n_int == 1L) 0.5 else seq(0.1, 0.9, length.out = n_int)
+            knots <- unique(quantile(x_finite, probs, na.rm = TRUE, names = FALSE))
+        } else {
+            knots <- NULL
+        }
+    }
+
+    ns_obj <- ns(x, df = df_eff, Boundary.knots = boundary, knots = knots)
+    knots_used <- attr(ns_obj, "knots")
     mat <- as.matrix(ns_obj)
     colnames(mat) <- paste0(prefix, seq_len(ncol(mat)))
     data_out <- cbind(data, as.data.frame(mat))
     list(
         data = data_out,
         boundary = boundary,
-        knots = knots
+        knots = knots_used
     )
 }
 
@@ -145,16 +163,18 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
 
     if (is.null(ns_meta)) ns_meta <- list()
 
-    add_one <- function(data_in, var, prefix, meta_in) {
+    add_one <- function(data_in, var, prefix, meta_in, df_override = df_smooth) {
         res <- add_ns_columns(
-            data_in, var, df = df_smooth, prefix = prefix,
+            data_in, var, df = df_override, prefix = prefix,
             boundary = meta_in$boundary, knots = meta_in$knots
         )
         meta_out <- list(boundary = res$boundary, knots = res$knots, prefix = prefix)
         list(data = res$data, meta = meta_out)
     }
 
-    res_log <- add_one(data_out, "log_cases", "log_cases_s", ns_meta[["log_cases"]])
+    # Use a slightly simpler spline for log_cases to avoid rank issues
+    df_log <- max(1L, df_smooth - 1L)
+    res_log <- add_one(data_out, "log_cases", "log_cases_s", ns_meta[["log_cases"]], df_override = df_log)
     res_t2m <- add_one(res_log$data, "reanalysis_t2m", "t2m_s", ns_meta[["reanalysis_t2m"]])
     res_rh  <- add_one(res_t2m$data, "reanalysis_rh", "rh_s", ns_meta[["reanalysis_rh"]])
     res_tp  <- add_one(res_rh$data,  "reanalysis_tp", "tp_s", ns_meta[["reanalysis_tp"]])
@@ -169,7 +189,7 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
     list(data = res_tp$data, ns_meta = meta_final)
 }
 
-fit_glmm_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) {
+fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12) {
     target_col <- paste0("target_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
     train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_rh, reanalysis_tp, month_num)]
@@ -252,7 +272,7 @@ forecast_glmm <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) 
 # ROLLING ORIGIN FORECASTING (JOINT MODEL)
 # ==============================================================================
 
-rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1, 3, 6)) {
+rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1, 6)) {
     dt_subset <- copy(dt_data[Region %in% region_ids])
     if (nrow(dt_subset) == 0) return(data.table())
 
@@ -269,7 +289,7 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
     all_forecasts <- list()
     n_cutoffs <- length(forecast_dates)
 
-    for (i in seq_along(forecast_dates)) {
+    for (i in seq(1,24,by=3)) { 
         cutoff <- forecast_dates[[i]]
         cutoff_date <- as.Date(cutoff)
         cat(sprintf("  [%d/%d] cutoff %s\n", i, n_cutoffs, cutoff_date))
@@ -305,14 +325,15 @@ cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
 test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # Sergipe state
-
+# test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "14"]) # Roraima state
+# test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "43"]) # Rio Grande do Sul state
 
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
 cat("\nRunning GLMM forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
 cat("Number of forecast dates:", length(forecast_dates), "\n")
 
-results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1, 3, 6))
+results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1, 6))
 
 cat("\nForecasting complete!\n")
 cat("Total forecasts generated:", nrow(results), "\n")
