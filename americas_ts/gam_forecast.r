@@ -1,18 +1,18 @@
 # ==============================================================================
-# GAM-based Dengue Forecasting for Brazil
+# GAM-based Dengue Forecasting (Joint Model Across Regions)
 # Direct multi-horizon forecasting with climate covariates
 # ==============================================================================
+
 library(data.table)
 library(mgcv)
 library(ncdf4)
-#library(terra)
 library(lubridate)
-#library(ggplot2)
 library(zoo)
 
 # ==============================================================================
 # HELPER FUNCTIONS
 # ==============================================================================
+source("R/functions_data.R")
 
 # Get end-of-month date
 get_eom <- function(x) {
@@ -132,12 +132,12 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
 }
 
 # ==============================================================================
-# GAM FORECASTING FUNCTIONS
+# GAM FORECASTING FUNCTIONS (JOINT MODEL)
 # ==============================================================================
 
-# Fit GAM for a single horizon
+# Fit GAM for a single horizon using pooled data across regions
 fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) {
-    target_col <- paste0("target_", horizon, "m")
+    target_col <- paste0("log_cases_", horizon, "m")
 
     # Filter valid training data
     train_subset <- train_data[!is.na(get(target_col))]
@@ -147,7 +147,7 @@ fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) 
         return(NULL)
     }
 
-    # Fit GAM
+    # Fit GAM with region random effect
     fit <- tryCatch(
         {
             gam(
@@ -156,7 +156,8 @@ fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) 
                     "s(reanalysis_t2m, k=", k_smooth, ") + ",
                     "s(reanalysis_rh, k=", k_smooth, ") + ",
                     "s(reanalysis_tp, k=", k_smooth, ") + ",
-                    "s(month_num, bs='cc', k=", k_seasonal, ")"
+                    "s(month_num, bs='cc', k=", k_seasonal, ") + ",
+                    "s(Region_f, bs='re')"
                 )),
                 data = train_subset,
                 method = "REML",
@@ -172,7 +173,7 @@ fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) 
     return(fit)
 }
 
-# Generate predictions for a single forecast
+# Generate predictions for all regions at a single forecast date
 forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
     predictions <- list()
 
@@ -181,77 +182,70 @@ forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
         if (!is.null(models[[model_key]])) {
             pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
 
-            predictions[[paste0("h", h)]] <- list(
-                horizon = h,
+            predictions[[length(predictions) + 1]] <- data.table(
+                Region = new_data$Region,
+                forecast_date = cutoff_date,
                 target_date = get_eom(cutoff_date %m+% months(h)),
-                mean = pred$fit,
+                horizon = h,
+                predicted = pred$fit,
                 se = pred$se.fit
             )
         }
     }
 
-    return(predictions)
+    if (!length(predictions)) return(data.table())
+    return(rbindlist(predictions))
 }
 
 # ==============================================================================
-# ROLLING ORIGIN FORECASTING
+# ROLLING ORIGIN FORECASTING (JOINT MODEL)
 # ==============================================================================
 
 rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1, 3, 6)) {
+    dt_subset <- copy(dt_data[Region %in% region_ids])
+    if (nrow(dt_subset) == 0) return(data.table())
+
+    setorder(dt_subset, Region, Date)
+    dt_subset[, Region_f := factor(Region)]
+
+    # Create lagged targets by region
+    lagging(dt_subset, log_cases, lag_ns = c(1, 3, 6))
+
+    # Precompute observed lookup for joins
+    obs_lookup <- dt_subset[, .(Region, target_date = Date, observed = log_cases)]
+
     all_forecasts <- list()
 
-    for (region_id in region_ids) {
-        dt_region <- copy(dt_data[Region == region_id][order(Date)])
-        if (nrow(dt_region) == 0) next
+    for (cutoff in forecast_dates) {
+        cutoff_date <- as.Date(cutoff)
 
-        # Create lagged targets using data.table::shift
+        # Training data: up to cutoff
+        dt_train <- dt_subset[Date <= cutoff_date]
+
+        # Check minimum training data
+        if (nrow(dt_train) < 24) next
+
+        # Fit models for each horizon (single joint model per horizon)
+        models <- list()
         for (h in horizons) {
-            target_col <- paste0("target_", h, "m")
-            dt_region[, (target_col) := data.table::shift(log_cases, n = h, type = "lead")]
+            models[[paste0("h", h)]] <- fit_gam_horizon(dt_train, h)
         }
 
-        for (cutoff in forecast_dates) {
-            cutoff_date <- as.Date(cutoff)
+        # Generate forecasts for all regions on this cutoff
+        new_data <- dt_subset[Date == cutoff_date]
+        if (nrow(new_data) == 0) next
 
-            # Training data: up to cutoff
-            dt_train <- dt_region[Date <= cutoff_date]
+        preds_dt <- forecast_gam(models, new_data, cutoff_date, horizons)
+        if (nrow(preds_dt) == 0) next
 
-            # Check minimum training data
-            if (nrow(dt_train) < 24) next
+        # Attach observed values where available
+        preds_dt <- merge(preds_dt, obs_lookup, by = c("Region", "target_date"), all.x = TRUE, sort = FALSE)
 
-            # Fit models for each horizon
-            models <- list()
-            for (h in horizons) {
-                models[[paste0("h", h)]] <- fit_gam_horizon(dt_train, h)
-            }
-
-            # Generate forecasts
-            new_data <- dt_region[Date == cutoff_date]
-            if (nrow(new_data) == 0) next
-
-            preds <- forecast_gam(models, new_data, cutoff_date, horizons)
-
-            # Store results
-            for (pred in preds) {
-                # Get observed value
-                obs_row <- dt_region[Date == pred$target_date]
-                obs_val <- if (nrow(obs_row) > 0) obs_row$log_cases else NA_real_
-
-                all_forecasts[[length(all_forecasts) + 1]] <- data.table(
-                    Region = region_id,
-                    forecast_date = cutoff_date,
-                    target_date = pred$target_date,
-                    horizon = pred$horizon,
-                    predicted = pred$mean,
-                    se = pred$se,
-                    observed = obs_val
-                )
-            }
-        }
+        all_forecasts[[length(all_forecasts) + 1]] <- preds_dt
     }
 
     if (!length(all_forecasts)) return(data.table())
-    return(rbindlist(all_forecasts))
+    return(rbindlist(all_forecasts, use.names = TRUE))
 }
 
 cat("Loading data...\n")
@@ -262,15 +256,13 @@ cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
 # Select test region(s) and dates
-test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # All of Sergipe state
-test_region <- test_region[1:5] # first 5 municipalities
-
+test_region <- unique(dt_data$Region)[1:3]
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
-cat("\nRunning forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
+cat("\nRunning joint forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
 cat("Number of forecast dates:", length(forecast_dates), "\n")
 
-# Run rolling forecasts
+# Run rolling forecasts (joint model)
 results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1, 3, 6))
 
 cat("\nForecasting complete!\n")
@@ -291,4 +283,4 @@ cat("\nPerformance by horizon:\n")
 print(metrics)
 
 results = list(forecasts = results, metrics = metrics, data = dt_data)
-results
+metrics

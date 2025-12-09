@@ -1,12 +1,13 @@
 # ==============================================================================
-# GAM-based Dengue Forecasting (Joint Model Across Regions)
+# GLMM (glmmTMB) Dengue Forecasting - Joint Model Across Regions
 # Direct multi-horizon forecasting with climate covariates
 # ==============================================================================
 library(data.table)
-library(mgcv)
+library(glmmTMB)
 library(ncdf4)
 library(lubridate)
 library(zoo)
+library(splines)
 
 # ==============================================================================
 # HELPER FUNCTIONS
@@ -23,16 +24,13 @@ process_nc <- function(file_path, var_prefix = "") {
     nc <- nc_open(file_path)
     on.exit(nc_close(nc))
 
-    # Identify dimensions
     dnames <- names(nc$dim)
     t_dim <- if ("time" %in% dnames) "time" else "month"
     r_dim <- if ("region" %in% dnames) "region" else "mun"
 
-    # Extract time
     t_vals <- ncvar_get(nc, t_dim)
     t_units <- ncatt_get(nc, t_dim, "units")$value
 
-    # Time parsing
     if (is.null(t_units)) {
         dates <- as.Date(paste0("2000-", t_vals, "-01"))
     } else {
@@ -51,15 +49,12 @@ process_nc <- function(file_path, var_prefix = "") {
     }
     dates <- get_eom(dates)
 
-    # Extract regions
     regions <- ncvar_get(nc, r_dim)
 
-    # Create grid
     dt_out <- CJ(Date = dates, Region = regions, sorted = FALSE)
     n_dates <- length(dates)
     n_regions <- length(regions)
 
-    # Extract variables
     for (v in names(nc$var)) {
         if (!v %in% dnames) {
             val <- ncvar_get(nc, v)
@@ -88,18 +83,15 @@ process_nc <- function(file_path, var_prefix = "") {
 # ==============================================================================
 
 load_and_merge_data <- function(data_dir = "../Dengue/data") {
-    # Load epidemiological data
     dt_epi <- data.table(read.csv(file.path(data_dir, "BRA_epi_training.csv")))
     dt_epi[, Date := get_eom(Month)]
     dt_epi[, Month := NULL]
 
-    # Load covariates
     dt_pop <- process_nc(file.path(data_dir, "BRA-population.zs.nc"), var_prefix = "")
     dt_gdp <- process_nc(file.path(data_dir, "BRA-gdp_pc.zs.nc"), var_prefix = "gdp_")
     dt_climate <- process_nc(file.path(data_dir, "BRA-reanalysis_monthly.zs.nc"), var_prefix = "reanalysis_")
     dt_spe <- process_nc(file.path(data_dir, "BRA-spe06.zs.nc"), var_prefix = "")
 
-    # Merge
     dt_final <- dt_epi
     dt_final[, Region := as.integer(Region)]
 
@@ -113,7 +105,6 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
 
     setorder(dt_final, Region, Date)
 
-    # Handle missing population values
     dt_final[, pop_count := zoo::na.approx(pop_count, maxgap = Inf, na.rm = FALSE), by = Region]
     dt_final[, pop_count := zoo::na.locf(pop_count, na.rm = FALSE), by = Region]
     dt_final[, pop_count := zoo::na.locf(pop_count, fromLast = TRUE, na.rm = FALSE), by = Region]
@@ -122,7 +113,6 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
     dt_final[, pop_density := zoo::na.locf(pop_density, na.rm = FALSE), by = Region]
     dt_final[, pop_density := zoo::na.locf(pop_density, fromLast = TRUE, na.rm = FALSE), by = Region]
 
-    # Create target variable
     dt_final[, log_cases := log1p(Cases)]
     dt_final[, month_num := month(Date)]
 
@@ -130,65 +120,128 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
 }
 
 # ==============================================================================
-# GAM FORECASTING FUNCTIONS (JOINT MODEL)
+# GLMMTMB FORECASTING FUNCTIONS (JOINT MODEL)
 # ==============================================================================
 
-# Fit GAM for a single horizon using pooled data across regions
-fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) {
-    target_col <- paste0("target_", horizon, "m")
+add_ns_columns <- function(data, var, df, prefix, boundary = NULL, knots = NULL) {
+    x <- data[[var]]
+    if (is.null(boundary)) boundary <- range(x, na.rm = TRUE)
+    ns_obj <- ns(x, df = df, Boundary.knots = boundary, knots = knots)
+    if (is.null(knots)) knots <- attr(ns_obj, "knots")
+    mat <- as.matrix(ns_obj)
+    colnames(mat) <- paste0(prefix, seq_len(ncol(mat)))
+    data_out <- cbind(data, as.data.frame(mat))
+    list(
+        data = data_out,
+        boundary = boundary,
+        knots = knots
+    )
+}
 
-    # Filter valid training data
+add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
+    data_out <- copy(data)
+    data_out[, month_sin := sin(2 * pi * month_num / 12)]
+    data_out[, month_cos := cos(2 * pi * month_num / 12)]
+
+    if (is.null(ns_meta)) ns_meta <- list()
+
+    add_one <- function(data_in, var, prefix, meta_in) {
+        res <- add_ns_columns(
+            data_in, var, df = df_smooth, prefix = prefix,
+            boundary = meta_in$boundary, knots = meta_in$knots
+        )
+        meta_out <- list(boundary = res$boundary, knots = res$knots, prefix = prefix)
+        list(data = res$data, meta = meta_out)
+    }
+
+    res_log <- add_one(data_out, "log_cases", "log_cases_s", ns_meta[["log_cases"]])
+    res_t2m <- add_one(res_log$data, "reanalysis_t2m", "t2m_s", ns_meta[["reanalysis_t2m"]])
+    res_rh  <- add_one(res_t2m$data, "reanalysis_rh", "rh_s", ns_meta[["reanalysis_rh"]])
+    res_tp  <- add_one(res_rh$data,  "reanalysis_tp", "tp_s", ns_meta[["reanalysis_tp"]])
+
+    meta_final <- list(
+        log_cases = res_log$meta,
+        reanalysis_t2m = res_t2m$meta,
+        reanalysis_rh = res_rh$meta,
+        reanalysis_tp = res_tp$meta
+    )
+
+    list(data = res_tp$data, ns_meta = meta_final)
+}
+
+fit_glmm_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) {
+    target_col <- paste0("target_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
+    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_rh, reanalysis_tp, month_num)]
 
     if (nrow(train_subset) < 24) {
         warning("Insufficient training data (n < 24)")
         return(NULL)
     }
 
-    # Fit GAM with region random effect
+    df_smooth <- max(1, k_smooth - 1)
+    region_levels <- levels(train_subset$Region_f)
+
+    spline_res <- add_spline_features(train_subset, df_smooth)
+    train_spline <- spline_res$data
+
+    ns_cols <- unlist(lapply(
+        c("log_cases_s", "t2m_s", "rh_s", "tp_s"),
+        function(p) grep(paste0("^", p), names(train_spline), value = TRUE)
+    ))
+    rhs <- c(ns_cols, "month_sin", "month_cos", "(1|Region_f)")
+    fmla <- as.formula(paste(target_col, "~", paste(rhs, collapse = " + ")))
+
     fit <- tryCatch(
         {
-            gam(
-                as.formula(paste0(
-                    target_col, " ~ s(log_cases, k=", k_smooth, ") + ",
-                    "s(reanalysis_t2m, k=", k_smooth, ") + ",
-                    "s(reanalysis_rh, k=", k_smooth, ") + ",
-                    "s(reanalysis_tp, k=", k_smooth, ") + ",
-                    "s(month_num, bs='cc', k=", k_seasonal, ") + ",
-                    "s(Region_f, bs='re')"
-                )),
-                data = train_subset,
-                method = "REML",
-                family = gaussian()
-            )
+            glmmTMB(formula = fmla, data = train_spline, family = gaussian())
         },
         error = function(e) {
-            warning("GAM fitting failed: ", e$message)
+            warning("GLMM fitting failed: ", e$message)
             return(NULL)
         }
     )
 
-    return(fit)
+    if (is.null(fit)) return(NULL)
+
+    list(
+        fit = fit,
+        ns_meta = spline_res$ns_meta,
+        region_levels = region_levels,
+        df_smooth = df_smooth
+    )
 }
 
-# Generate predictions for all regions at a single forecast date
-forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
+forecast_glmm <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
     predictions <- list()
 
     for (h in horizons) {
         model_key <- paste0("h", h)
-        if (!is.null(models[[model_key]])) {
-            pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
+        model_info <- models[[model_key]]
+        if (is.null(model_info)) next
 
-            predictions[[length(predictions) + 1]] <- data.table(
-                Region = new_data$Region,
-                forecast_date = cutoff_date,
-                target_date = get_eom(cutoff_date %m+% months(h)),
-                horizon = h,
-                predicted = pred$fit,
-                se = pred$se.fit
-            )
-        }
+        nd <- copy(new_data)
+        nd[, Region_f := factor(Region, levels = model_info$region_levels)]
+
+        spline_nd <- add_spline_features(nd, model_info$df_smooth, ns_meta = model_info$ns_meta)$data
+
+        pred <- tryCatch(
+            predict(model_info$fit, newdata = spline_nd, se.fit = TRUE, allow.new.levels = TRUE),
+            error = function(e) {
+                warning("Prediction failed for horizon ", h, ": ", e$message)
+                return(NULL)
+            }
+        )
+        if (is.null(pred)) next
+
+        predictions[[length(predictions) + 1]] <- data.table(
+            Region = nd$Region,
+            forecast_date = cutoff_date,
+            target_date = get_eom(cutoff_date %m+% months(h)),
+            horizon = h,
+            predicted = as.numeric(pred$fit),
+            se = as.numeric(pred$se.fit)
+        )
     }
 
     if (!length(predictions)) return(data.table())
@@ -206,43 +259,38 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
     setorder(dt_subset, Region, Date)
     dt_subset[, Region_f := factor(Region)]
 
-    # Create lagged targets by region
     for (h in horizons) {
         target_col <- paste0("target_", h, "m")
         dt_subset[, (target_col) := data.table::shift(log_cases, n = h, type = "lead"), by = Region]
     }
 
-    # Precompute observed lookup for joins
     obs_lookup <- dt_subset[, .(Region, target_date = Date, observed = log_cases)]
 
     all_forecasts <- list()
+    n_cutoffs <- length(forecast_dates)
 
-    for (cutoff in forecast_dates) {
+    for (i in seq_along(forecast_dates)) {
+        cutoff <- forecast_dates[[i]]
         cutoff_date <- as.Date(cutoff)
-
-        # Training data: up to cutoff
+        cat(sprintf("  [%d/%d] cutoff %s\n", i, n_cutoffs, cutoff_date))
         dt_train <- dt_subset[Date <= cutoff_date]
-
-        # Check minimum training data
         if (nrow(dt_train) < 24) next
 
-        # Fit models for each horizon (single joint model per horizon)
         models <- list()
         for (h in horizons) {
-            models[[paste0("h", h)]] <- fit_gam_horizon(dt_train, h)
+            models[[paste0("h", h)]] <- fit_glmm_horizon(dt_train, h)
         }
 
-        # Generate forecasts for all regions on this cutoff
         new_data <- dt_subset[Date == cutoff_date]
         if (nrow(new_data) == 0) next
 
-        preds_dt <- forecast_gam(models, new_data, cutoff_date, horizons)
+        preds_dt <- forecast_glmm(models, new_data, cutoff_date, horizons)
         if (nrow(preds_dt) == 0) next
 
-        # Attach observed values where available
         preds_dt <- merge(preds_dt, obs_lookup, by = c("Region", "target_date"), all.x = TRUE, sort = FALSE)
-
         all_forecasts[[length(all_forecasts) + 1]] <- preds_dt
+
+        if (i %% 5 == 0 || i == n_cutoffs) flush.console()
     }
 
     if (!length(all_forecasts)) return(data.table())
@@ -256,20 +304,17 @@ cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
-# Select test region(s) and dates
-test_region <- unique(dt_data$Region)[1:3]
+test_region <- unique(dt_data$Region)
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
-cat("\nRunning joint forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
+cat("\nRunning GLMM forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
 cat("Number of forecast dates:", length(forecast_dates), "\n")
 
-# Run rolling forecasts (joint model)
 results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1, 3, 6))
 
 cat("\nForecasting complete!\n")
 cat("Total forecasts generated:", nrow(results), "\n")
 
-# Calculate simple metrics
 results[, residual := predicted - observed]
 results[, abs_error := abs(residual)]
 
@@ -283,5 +328,5 @@ metrics <- results[!is.na(observed), .(
 cat("\nPerformance by horizon:\n")
 print(metrics)
 
-results = list(forecasts = results, metrics = metrics, data = dt_data)
+results <- list(forecasts = results, metrics = metrics, data = dt_data)
 results
