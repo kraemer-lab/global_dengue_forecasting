@@ -174,25 +174,24 @@ fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) 
 
 # Generate predictions for a single forecast
 forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
-    predictions <- list()
-
-    for (h in horizons) {
-        model_key <- paste0("h", h)
-        if (!is.null(models[[model_key]])) {
-            pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
-
-            predictions[[paste0("h", h)]] <- list(
-                horizon = h,
-                target_date = cutoff_date %m+% months(h),
-                mean = pred$fit,
-                se = pred$se.fit
-            )
-        }
+  predictions <- list()
+  
+  for (h in horizons) {
+    model_key <- paste0("h", h)
+    if (!is.null(models[[model_key]])) {
+      pred <- predict(models[[model_key]], newdata = new_data, type = "response", se.fit = TRUE)
+      
+      predictions[[paste0("h", h)]] <- list(
+        horizon = h,
+        target_date = get_eom(cutoff_date %m+% months(h)),
+        mean = pred$fit,
+        se = pred$se.fit
+      )
     }
-
-    return(predictions)
+  }
+  
+  return(predictions)
 }
-
 # ==============================================================================
 # ROLLING ORIGIN FORECASTING
 # ==============================================================================
@@ -274,14 +273,21 @@ results <- rolling_forecast(dt_data, test_region, forecast_dates, horizons = c(1
 cat("\nForecasting complete!\n")
 cat("Total forecasts generated:", nrow(results), "\n")
 
+
 # Calculate simple metrics
 results[, residual := predicted - observed]
 results[, abs_error := abs(residual)]
+# Un-logged
+results[, unlog_residual := (exp(predicted) - exp(observed))]
+results[, unlog_abs_error := abs(unlog_residual)]
 
 metrics <- results[!is.na(observed), .(
   MAE = mean(abs_error),
   RMSE = sqrt(mean(residual^2)),
   R2 = cor(predicted, observed)^2,
+  unlog_MAE = mean(unlog_abs_error),
+  unlog_RMSE = sqrt(mean(unlog_residual^2)),
+  unlog_R2 = cor(exp(predicted), exp(observed))^2,
   n = .N
 ), by = horizon]
 
