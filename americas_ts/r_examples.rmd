@@ -350,7 +350,7 @@ library(lubridate)
 # 1. SETUP & DATA PREP
 # ==============================================================================
 # We pick the first available region to test the single-region hypothesis
-test_region <- unique(dt_plot$Region)[200]
+test_region <- unique(dt_plot$Region)[100]
 
 # Define the single cutoff date for this test
 cutoff_date <- as.Date("2021-12-31")
@@ -440,7 +440,6 @@ preds <- data.table(
     Date_6m = cutoff_date %m+% months(6),
     Pred_6m = predict(m6, newdata = new_data, type = "response")
 )
-Pred_6m
 
 print(preds)
 ```
@@ -482,6 +481,12 @@ cat("Starting Rolling AutoARIMA... \n")
 # ==============================================================================
 # 2. ROLLING LOOP
 # ==============================================================================
+quantiles <- c(
+    0.010, 0.025, 0.050, 0.100, 0.150, 0.200, 0.250, 0.300, 0.350,
+    0.400, 0.450, 0.500, 0.550, 0.600, 0.650, 0.700, 0.750, 0.800,
+    0.850, 0.900, 0.950, 0.975, 0.990
+)
+
 for (reg in my_regions) {
     # Get full history for this region
     dt_reg <- dt_plot[Region == reg][order(Date)]
@@ -562,7 +567,7 @@ dt_arima_results <- rbindlist(arima_preds)
 # ==============================================================================
 
 # A. Score with scoringutils
-score_df <- dt_arima_results[!is.na(true_value)]
+score_df <- dt_arima_results[!is.na(observed)]
 score_df <- as_forecast_quantile(score_df, quantile_level = "quantile")
 scores <- score(score_df)
 
@@ -572,8 +577,8 @@ wis_summary <- scores %>%
     as.data.table()
 
 # B. Calculate R2 (Higher is Better)
-sarima_r2_summary <- dt_arima_results[quantile == 0.5 & !is.na(true_value),
-    .(R2 = cor(prediction, true_value)^2),
+sarima_r2_summary <- dt_arima_results[quantile == 0.5 & !is.na(observed),
+    .(R2 = cor(predicted, observed)^2),
     by = .(region, horizon)
 ]
 ggplot(sarima_r2_summary) +
@@ -595,14 +600,14 @@ plot_data_fc <- dt_arima_results[horizon == 3 & region == plot_region]
 
 # Reshape for Ribbon Plot
 plot_wide <- plot_data_fc %>%
-    pivot_wider(names_from = quantile, values_from = prediction, names_prefix = "q_") %>%
+    pivot_wider(names_from = quantile, values_from = predicted, names_prefix = "q_") %>%
     as.data.table()
 
 g_fc <- ggplot(plot_wide, aes(x = target_end_date)) +
     geom_ribbon(aes(ymin = q_0.025, ymax = q_0.975), fill = "firebrick", alpha = 0.15) +
     geom_ribbon(aes(ymin = q_0.25, ymax = q_0.75), fill = "firebrick", alpha = 0.25) +
     geom_line(aes(y = q_0.5), color = "firebrick", size = 1) +
-    geom_point(aes(y = true_value), size = 1) +
+    geom_point(aes(y = observed), size = 1) +
     labs(
         title = paste("AutoARIMA Forecast (3-Month Horizon):", plot_region),
         subtitle = "Red = Forecast (Median + 50/95% PI), Dots = Observed",
