@@ -183,7 +183,7 @@ forecast_gam <- function(models, new_data, cutoff_date, horizons = c(1, 3, 6)) {
 
             predictions[[paste0("h", h)]] <- list(
                 horizon = h,
-                target_date = cutoff_date %m+% months(h),
+                target_date = get_eom(cutoff_date %m+% months(h)),
                 mean = pred$fit,
                 se = pred$se.fit
             )
