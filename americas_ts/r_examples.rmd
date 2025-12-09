@@ -54,7 +54,7 @@ get_eom <- function(x) {
 
 # Load Epidemiological Training Data
 #
-dt_epi <- data.table(read.csv("../Dengue/data/SLV_epi_training.csv"))
+dt_epi <- data.table(read.csv("../Dengue/data/BRA_epi_training.csv"))
 # Convert 'Month' (e.g., "2015-01") to a proper Date object (1st of the month)
 dt_epi[, Date := get_eom(Month)]
 dt_epi[, Month := NULL] # Remove original string column if desired
@@ -155,6 +155,10 @@ process_nc <- function(file_path, var_prefix = "") {
     }
     return(dt_out)
 }
+
+```
+
+```{r}
 # --- 4. Function Specifically for Seasonal Forecasts (3D) ---
 #
 process_seasonal_pivot <- function(file_path, var_prefix = "seas_") {
@@ -218,12 +222,14 @@ process_seasonal_pivot <- function(file_path, var_prefix = "seas_") {
 
     return(dt_wide)
 }
+```
 
+```{r}
 # --- 5. Process and Merge ---
 
 # Standard Features
 dt_pop <- process_nc("../Dengue/data/BRA-population.zs.nc", var_prefix = "")
-setnames(dt_pop, c("pop_pop_count", "pop_pop_density"), c("pop_count", "pop_density"))
+#setnames(dt_pop, c("pop_pop_count", "pop_pop_density"), c("pop_count", "pop_density"))
 tail(dt_pop)
 dt_gdp <- process_nc("../Dengue/data/BRA-gdp_pc.zs.nc", var_prefix = "gdp_")
 dt_climate <- process_nc("../Dengue/data/BRA-reanalysis_monthly.zs.nc", var_prefix = "reanalysis_")
@@ -231,7 +237,7 @@ dt_spe <- process_nc("../Dengue/data/BRA-spe06.zs.nc", var_prefix = "")
 tail(dt_climate)
 
 # Seasonal Forecast (Pivoted)
-dt_seas_wide <- process_seasonal_pivot("../Dengue/data/../Dengue/data/BRA-seasonal_forecast_monthly.zs.nc", var_prefix = "seas_")
+dt_seas_wide <- process_seasonal_pivot("../Dengue/data/BRA-seasonal_forecast_monthly.zs.nc", var_prefix = "seas_")
 
 # Merge
 dt_final <- dt_epi
@@ -264,7 +270,7 @@ dt_final[, pop_density := zoo::na.locf(pop_density, fromLast = TRUE, na.rm = FAL
 ```
 
 ```{r}
-colnames(dt_plot)
+#colnames(dt_plot)
 dt_plot <- copy(dt_final)
 # Metrics
 dt_plot[, log_cases := log1p(Cases)]
@@ -344,7 +350,7 @@ library(lubridate)
 # 1. SETUP & DATA PREP
 # ==============================================================================
 # We pick the first available region to test the single-region hypothesis
-test_region <- unique(dt_plot$Region)[100]
+test_region <- unique(dt_plot$Region)[200]
 
 # Define the single cutoff date for this test
 cutoff_date <- as.Date("2021-12-31")
