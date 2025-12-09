@@ -12,6 +12,7 @@ library(splines)
 # ==============================================================================
 # HELPER FUNCTIONS
 # ==============================================================================
+source("R/functions_data.R")
 
 # Get end-of-month date
 get_eom <- function(x) {
@@ -190,7 +191,7 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
 }
 
 fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12) {
-    target_col <- paste0("target_", horizon, "m")
+    target_col <- paste0("log_cases_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
     train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_rh, reanalysis_tp, month_num)]
 
@@ -279,11 +280,9 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
     setorder(dt_subset, Region, Date)
     dt_subset[, Region_f := factor(Region)]
 
-    for (h in horizons) {
-        target_col <- paste0("target_", h, "m")
-        dt_subset[, (target_col) := data.table::shift(log_cases, n = h, type = "lead"), by = Region]
-    }
-
+    # Create lagged targets by region
+    lagging(dt_subset, log_cases, lag_ns = c(1, 3, 6))
+    
     obs_lookup <- dt_subset[, .(Region, target_date = Date, observed = log_cases)]
 
     all_forecasts <- list()
