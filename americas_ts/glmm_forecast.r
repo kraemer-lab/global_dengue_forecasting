@@ -324,9 +324,9 @@ cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
-test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # Sergipe state
+#test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # Sergipe state
 # test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "14"]) # Roraima state
-# test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "43"]) # Rio Grande do Sul state
+test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "43"]) # Rio Grande do Sul state
 
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
@@ -353,3 +353,7 @@ print(metrics)
 
 results <- list(forecasts = results, metrics = metrics, data = dt_data)
 metrics
+
+#saveRDS(results, "results/sergipe.RDS")
+#saveRDS(results, "results/roraima.RDS")
+saveRDS(results, "results/rio_grande_du_sul.RDS")
