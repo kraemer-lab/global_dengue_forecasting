@@ -1076,11 +1076,11 @@ eval_scores <- summary_by_model_region_h[, .(model, region = location, horizon, 
 # extract median predictions from fcst_dt
 if (!("q0.5" %in% names(fcst_dt))) stop("Median (q0.5) missing in fcst_dt")
 r2_dt <- fcst_dt[, .(region, model, horizon, pred_med = q0.5, actual = actual_log)]
-r2_summary <- r2_dt[, .(
-    r2_median = {
-
-    }
-), by = .(region, model, horizon)]
+#r2_summary <- r2_dt[, .(
+#    r2_median = {
+#
+#    }
+#), by = .(region, model, horizon)]
 r2_summary <- data.table(r2_dt)[, list(r2_median = caret::R2(actual, pred_med)), by = .(region, model, horizon)]
 head(r2_summary)
 # merge evals
@@ -1119,7 +1119,7 @@ winsummary[, `:=`(
     window_start = sapply(win, function(w) window_list[[w]]$start),
     window_end = sapply(win, function(w) window_list[[w]]$end)
 )]
-setorder(winsummary, model, location, horizon, window_start)
+#setorder(winsummary, model, location, horizon, window_start)
 
 # ---------- Output: print summaries and sample plots ----------
 message("Evaluation summary (first rows):")
@@ -1148,7 +1148,7 @@ message("Done. res contains forecasts, raw scores, eval summary and window summa
 ```
 
 ```{r}
-setkeyv(scoring_input, c("location", "model", "target_end_date", "horizon"))
+#setkeyv(scoring_input, c("location", "model", "target_end_date", "horizon"))
 write.csv(scoring_input, "scoring_input_template.csv")
 ```
 
