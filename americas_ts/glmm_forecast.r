@@ -304,7 +304,9 @@ cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
-test_region <- unique(dt_data$Region)
+test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # Sergipe state
+
+
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
 cat("\nRunning GLMM forecasts for region(s):", paste(test_region, collapse = ", "), "...\n")
@@ -329,4 +331,4 @@ cat("\nPerformance by horizon:\n")
 print(metrics)
 
 results <- list(forecasts = results, metrics = metrics, data = dt_data)
-results
+metrics
