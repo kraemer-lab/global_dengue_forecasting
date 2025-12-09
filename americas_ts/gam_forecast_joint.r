@@ -283,4 +283,4 @@ cat("\nPerformance by horizon:\n")
 print(metrics)
 
 results = list(forecasts = results, metrics = metrics, data = dt_data)
-results
+metrics
