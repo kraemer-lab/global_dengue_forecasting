@@ -2,6 +2,7 @@
 # GAM-based Dengue Forecasting (Joint Model Across Regions)
 # Direct multi-horizon forecasting with climate covariates
 # ==============================================================================
+
 library(data.table)
 library(mgcv)
 library(ncdf4)
@@ -11,6 +12,7 @@ library(zoo)
 # ==============================================================================
 # HELPER FUNCTIONS
 # ==============================================================================
+source("R/functions_data.R")
 
 # Get end-of-month date
 get_eom <- function(x) {
@@ -135,7 +137,7 @@ load_and_merge_data <- function(data_dir = "../Dengue/data") {
 
 # Fit GAM for a single horizon using pooled data across regions
 fit_gam_horizon <- function(train_data, horizon, k_smooth = 5, k_seasonal = 12) {
-    target_col <- paste0("target_", horizon, "m")
+    target_col <- paste0("log_cases_", horizon, "m")
 
     # Filter valid training data
     train_subset <- train_data[!is.na(get(target_col))]
@@ -207,10 +209,7 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
     dt_subset[, Region_f := factor(Region)]
 
     # Create lagged targets by region
-    for (h in horizons) {
-        target_col <- paste0("target_", h, "m")
-        dt_subset[, (target_col) := data.table::shift(log_cases, n = h, type = "lead"), by = Region]
-    }
+    lagging(dt_subset, log_cases, lag_ns = c(1, 3, 6))
 
     # Precompute observed lookup for joins
     obs_lookup <- dt_subset[, .(Region, target_date = Date, observed = log_cases)]
