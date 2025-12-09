@@ -5,9 +5,9 @@
 library(data.table)
 library(mgcv)
 library(ncdf4)
-library(terra)
+#library(terra)
 library(lubridate)
-library(ggplot2)
+#library(ggplot2)
 library(zoo)
 
 # ==============================================================================
