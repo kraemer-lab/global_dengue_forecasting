@@ -96,17 +96,17 @@ for (i in seq_along(forecast_origins)) {
   # Fit GAM with Negative Binomial family
   gam_model <- tryCatch({
     gam(Cases ~
-          s(t_idx, k = k_t_idx) + 
-          # s(log_cases_lag1, k = 5) +
-          # s(log_cases_lag2, k = 5) +
-          # s(log_cases_lag3, k = 5) +
+          # s(t_idx, k = k_t_idx) + 
+           s(log_cases_lag1, k = 5) +
+           # s(log_cases_lag2, k = 5) +
+           # s(log_cases_lag3, k = 5) +
           s(Month, bs = "cc", k = k_month) + 
           # covid_period +  # Step change for COVID period
           s(Longitude, Latitude, bs = "gp", k = 50) + 
           offset(log(pop_count)),
         data = dt_train,
         method = "REML",
-         weights = weight, 
+          weights = weight, 
         select = TRUE,
         family = nb())
   }, error = function(e) {
@@ -292,7 +292,7 @@ df_wis_agg <- df_wis_region %>%
 # write.csv(df_forecasts_agg, "forecasts_aggregated_nb.csv", row.names = FALSE)
 # write.csv(df_wis_agg, "wis_scores_aggregated_nb.csv", row.names = FALSE)
 
-cat("\nResults saved!\n")
+# cat("\nResults saved!\n")
 
 # ========== SUMMARY STATISTICS ==========
 wis_summary <- df_wis_region %>%
@@ -466,3 +466,43 @@ print(p4)
 
 cat("\nAll Negative Binomial forecasts and plots complete!\n")
 
+# For aggregated (national) forecasts:
+df_forecasts_agg %>%
+  mutate(
+    in_50 = observed_cases >= q0.250_cases & observed_cases <= q0.750_cases,
+    in_80 = observed_cases >= q0.100_cases & observed_cases <= q0.900_cases,
+    in_90 = observed_cases >= q0.050_cases & observed_cases <= q0.950_cases,
+    in_95 = observed_cases >= q0.025_cases & observed_cases <= q0.975_cases
+  ) %>%
+  summarise(
+    coverage_50 = mean(in_50),
+    coverage_80 = mean(in_80),
+    coverage_90 = mean(in_90),
+    coverage_95 = mean(in_95)
+  )
+
+# For regional forecasts:
+df_forecasts %>%
+  mutate(
+    in_50 = observed_cases >= q0.250_cases & observed_cases <= q0.750_cases,
+    in_80 = observed_cases >= q0.100_cases & observed_cases <= q0.900_cases,
+    in_90 = observed_cases >= q0.050_cases & observed_cases <= q0.950_cases,
+    in_95 = observed_cases >= q0.025_cases & observed_cases <= q0.975_cases
+  ) %>%
+  summarise(
+    coverage_50 = mean(in_50),
+    coverage_80 = mean(in_80),
+    coverage_90 = mean(in_90),
+    coverage_95 = mean(in_95)
+  )
+
+# By horizon (to see if coverage varies by forecast length):
+df_forecasts %>%
+  mutate(
+    in_95 = observed_cases >= q0.025_cases & observed_cases <= q0.975_cases
+  ) %>%
+  group_by(horizon) %>%
+  summarise(
+    coverage_95 = mean(in_95),
+    n = n()
+  )
