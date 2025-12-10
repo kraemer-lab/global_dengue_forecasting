@@ -4,10 +4,12 @@ library(sf)
 
 # Load and prepare data
 dt_final <- read.csv("asia_ts/Thailand/THA_dt_final.csv")
+shp_sf <- read_sf("data/geometry/thailand_adm1.shp")
+
 coords <- st_coordinates(st_centroid(shp_sf))
 coords <- coords %>%
   as.data.frame() %>%
-  mutate(Region = shp_sf$Region) %>%
+  mutate(Region = shp_sf$adm1_code) %>%
   rename(Longitude = X, Latitude = Y)
 
 dt_final <- dt_final %>%
@@ -37,6 +39,10 @@ dt_final <- dt_final %>%
   ) %>%
   ungroup()
 
+dt_final <- dt_final %>%
+  mutate(covid_period = ifelse(Date >= as.Date("2020-03-01"), 1, 0))
+
+
 
 # Initialize storage
 all_forecasts <- list()
@@ -58,7 +64,17 @@ for (i in seq_along(forecast_origins)) {
   
   # Training data
   dt_train <- dt_final %>%
-    filter(Date < forecast_origin)
+    filter(Date < forecast_origin) %>%
+    group_by(Year) %>%
+    mutate(
+      year_total = sum(Cases),
+      is_outbreak = year_total > 70000  # Threshold for outbreak
+    ) %>%
+    ungroup() %>%
+    mutate(
+      weight = ifelse(is_outbreak, 0.3, 1.0)  # Downweight outbreak years
+    )
+  
   
   if (nrow(dt_train) < 100) {
     cat("  Insufficient training data, skipping...\n")
@@ -66,25 +82,31 @@ for (i in seq_along(forecast_origins)) {
   }
   
   # Adaptive k values
-  n_time_points <- n_distinct(dt_train$t_idx)
+  # n_time_points <- n_distinct(dt_train$t_idx)
   n_months <- n_distinct(dt_train$Month)
-  k_t_idx <- max(3, min(15, floor(n_time_points / 4)))
+  # k_t_idx <- max(3, min(15, floor(n_time_points / 4)))
   k_month <- max(3, min(12, n_months))
+  
+  n_time_points <- n_distinct(dt_train$t_idx)
+  k_t_idx <- max(3, min(8, floor(n_time_points / 8)))
   
   cat("  Training data: n =", nrow(dt_train), 
       ", k_t_idx =", k_t_idx, ", k_month =", k_month, "\n")
   
   # Fit GAM with Negative Binomial family
   gam_model <- tryCatch({
-    gam(Cases ~ s(t_idx, k = k_t_idx) + 
-          s(log_cases_lag1, k = 5) +
+    gam(Cases ~
+          s(t_idx, k = k_t_idx) + 
+          # s(log_cases_lag1, k = 5) +
           # s(log_cases_lag2, k = 5) +
           # s(log_cases_lag3, k = 5) +
           s(Month, bs = "cc", k = k_month) + 
+          # covid_period +  # Step change for COVID period
           s(Longitude, Latitude, bs = "gp", k = 50) + 
           offset(log(pop_count)),
         data = dt_train,
         method = "REML",
+         weights = weight, 
         select = TRUE,
         family = nb())
   }, error = function(e) {
@@ -288,6 +310,8 @@ print(wis_summary)
 
 # ========== PLOT AGGREGATED FORECASTS ==========
 # Get ALL observed data (entire time series)
+# ========== PLOT AGGREGATED FORECASTS ==========
+# Get ALL observed data (entire time series)
 all_observed_data <- dt_final %>%
   group_by(Date) %>%
   summarise(observed_cases = sum(Cases), .groups = "drop")
@@ -339,12 +363,7 @@ for (h in sort(unique(df_forecasts_agg$horizon))) {
     )
   
   print(p)
-  
-  # filename <- paste0("forecast_aggregated_horizon_", h, "_nb.png")
-  # ggsave(filename, p, width = 12, height = 6, dpi = 300)
-  # cat("Saved:", filename, "\n")
 }
-
 # ========== WIS PLOTS ==========
 wis_summary_full <- df_wis_region %>%
   group_by(horizon) %>%
@@ -446,3 +465,4 @@ print(p4)
 # ggsave("wis_over_time_by_horizon_nb.png", p4, width = 10, height 6, dpi = 300)
 
 cat("\nAll Negative Binomial forecasts and plots complete!\n")
+
