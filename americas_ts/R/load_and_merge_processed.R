@@ -6,4 +6,9 @@ load_and_merge_data_processed <- function(country, aggregation, data_dir = "../D
       file.path(
         data_dir, paste0(
           country, "_integrated_forecasting_data", aggregation, ".csv"))))
+  
+  # Create target variable
+  dt_final[, log_cases := log1p(Cases)]
+  dt_final[, month_num := month(Date)]
+  
 }
