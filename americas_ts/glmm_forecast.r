@@ -21,9 +21,18 @@ source("R/load_and_merge_fn.R")
 
 add_ns_columns <- function(data, var, df, prefix, boundary = NULL, knots = NULL) {
     x <- data[[var]]
-    if (is.null(boundary)) boundary <- range(x, na.rm = TRUE)
-
     x_finite <- x[is.finite(x)]
+
+    if (is.null(boundary)) boundary <- range(x_finite, na.rm = TRUE)
+
+    # Handle degenerate case where all values are identical
+    if (boundary[1] == boundary[2]) {
+        mat <- matrix(0, nrow = nrow(data), ncol = 1)
+        colnames(mat) <- paste0(prefix, "1")
+        data_out <- cbind(data, as.data.frame(mat))
+        return(list(data = data_out, boundary = boundary, knots = NULL))
+    }
+
     df_eff <- df
 
     if (is.null(knots)) {
@@ -40,7 +49,14 @@ add_ns_columns <- function(data, var, df, prefix, boundary = NULL, knots = NULL)
         }
     }
 
-    ns_obj <- ns(x, df = df_eff, Boundary.knots = boundary, knots = knots)
+    # Replace non-finite values temporarily for ns() computation
+    x_clean <- x
+    non_finite_idx <- !is.finite(x)
+    if (any(non_finite_idx)) {
+        x_clean[non_finite_idx] <- mean(x_finite)
+    }
+
+    ns_obj <- ns(x_clean, df = df_eff, Boundary.knots = boundary, knots = knots)
     knots_used <- attr(ns_obj, "knots")
     mat <- as.matrix(ns_obj)
     colnames(mat) <- paste0(prefix, seq_len(ncol(mat)))
@@ -91,7 +107,7 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
 fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12) {
     target_col <- paste0("log_cases_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
-    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_rh, reanalysis_tp, month_num)]
+    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_t2m_l1, reanalysis_rh, reanalysis_tp, month_num)]
 
     if (nrow(train_subset) < 24) {
         warning("Insufficient training data (n < 24)")
