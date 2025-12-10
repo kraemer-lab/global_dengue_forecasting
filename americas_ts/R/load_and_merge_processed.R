@@ -1,5 +1,5 @@
 # Arguments are: 'country' is 3-code ISO code, 'aggregation' is "" for adm2 and "state" for adm1
-load_and_merge_data_processed <- function(country, aggrgegation, data_dir = "../Dengue/data") {
+load_and_merge_data_processed <- function(country, aggregation, data_dir = "../Dengue/data") {
   # Load epidemiological data
   dt_final <-
     data.table(read.csv(
