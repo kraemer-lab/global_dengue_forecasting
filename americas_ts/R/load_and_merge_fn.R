@@ -203,21 +203,29 @@ load_and_merge_data <- function(country, data_dir = "../Dengue/data") {
   dt_swvl <- process_nc(file.path(data_dir, paste0(country, "-swvl1.zs.nc")), var_prefix = "")
   dt_ccvi <- process_nc(file.path(data_dir, paste0(country, "-ccvi.zs.nc")), var_prefix = "")
   
-  # Load global covariates
-  dt_elnino <- process_nc_global(file.path(data_dir, "elninossta.nc"), var_prefix = "")
-  dt_pandemic <- process_nc_global(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "")  
+  # Load global covariates (date-only)
+  dt_elnino <- process_nc_global(file.path(data_dir, "elninossta.nc"), var_prefix = "elnino")
+  dt_pandemic <- process_nc_global(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "pandemic")
   
   # Merge
   dt_final <- dt_epi
   dt_final[, Region := as.integer(Region)]
   
-  tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_ccvi,
-                          dt_elnino, dt_pandemic)
-  
-  for (tbl in tables_to_merge) {
+  # Merge region-specific tables on (Region, Date)
+  reg_tables <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_ccvi)
+  for (tbl in reg_tables) {
     if (!is.null(tbl)) {
       if ("Region" %in% names(tbl)) tbl[, Region := as.integer(Region)]
       dt_final <- merge(dt_final, tbl, by = c("Region", "Date"), all.x = TRUE)
+    }
+  }
+
+  # Merge global date-only tables on Date (rename time column if needed)
+  glob_tables <- list(dt_elnino, dt_pandemic)
+  for (tbl in glob_tables) {
+    if (!is.null(tbl)) {
+      if ("Time" %in% names(tbl) && !("Date" %in% names(tbl))) setnames(tbl, "Time", "Date")
+      dt_final <- merge(dt_final, tbl, by = "Date", all.x = TRUE)
     }
   }
   
