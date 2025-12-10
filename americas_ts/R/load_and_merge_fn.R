@@ -63,6 +63,129 @@ process_nc <- function(file_path, var_prefix = "") {
   return(dt_out)
 }
 
+## Process standard NetCDF files for global data (2D: Region x Time), courtesy of ChatGPT
+process_nc_global <- function(file_path, var_prefix = "") {
+  require(ncdf4)
+  require(data.table)
+  require(lubridate)
+  
+  `%||%` <- function(a, b) if (!is.null(a) && !is.na(a) && length(a)) a else b
+  
+  if (!exists("get_eom", mode = "function")) {
+    get_eom <- function(x) ceiling_date(as.Date(x), "month") - days(1)
+  }
+  
+  first_match <- function(cands, pool) {
+    pool_lc <- tolower(pool)
+    ix <- match(tolower(cands), pool_lc, nomatch = 0L)
+    if (any(ix > 0L)) pool[ix[ix > 0L][1]] else NA_character_
+  }
+  
+  parse_nc_time <- function(vals, units) {
+    if (is.null(units) || is.na(units)) return(as.Date(vals, origin = "1970-01-01"))
+    u <- tolower(trimws(units))
+    if (!grepl("since", u)) return(as.Date(vals, origin = "1970-01-01"))
+    
+    parts  <- strsplit(u, " since ")[[1]]
+    base   <- parts[1]
+    origin <- parts[2]
+    
+    origin_posix <- as.POSIXct(origin, tz = "UTC")
+    origin_date  <- as.Date(origin)
+    
+    if (grepl("month", base)) {
+      return(as.Date((ymd(origin) %m+% months(round(as.numeric(vals))))))
+    } else if (grepl("day", base)) {
+      return(origin_date + as.numeric(vals))
+    } else if (grepl("hour", base)) {
+      return(as.Date(origin_posix + as.numeric(vals) * 3600))
+    } else if (grepl("min", base)) {
+      return(as.Date(origin_posix + as.numeric(vals) * 60))
+    } else if (grepl("sec|second", base)) {
+      return(as.Date(origin_posix + as.numeric(vals)))
+    } else {
+      return(origin_date + as.numeric(vals))
+    }
+  }
+  
+  nc <- nc_open(file_path)
+  on.exit(nc_close(nc))
+  
+  dnames <- names(nc$dim)
+  vnames <- names(nc$var)
+  
+  # Time axis can be a dim or a var
+  t_name <- first_match(c("time", "month", "date"), c(dnames, vnames))
+  if (is.na(t_name)) stop("No time dimension/variable found (looked for: time, month, date).")
+  
+  if (t_name %in% vnames) {
+    t_vals  <- ncvar_get(nc, t_name)
+    t_units <- ncatt_get(nc, t_name, "units")$value
+  } else {
+    t_vals  <- nc$dim[[t_name]]$vals
+    t_units <- nc$dim[[t_name]]$units %||% ncatt_get(nc, 0, "time_units")$value %||% NA
+  }
+  dates <- get_eom(parse_nc_time(t_vals, t_units))
+  nT    <- length(dates)
+  
+  # Choose a single metric (no region dims expected)
+  exclude <- unique(na.omit(c(t_name, "time", "date", "month",
+                              "lon","lat","longitude","latitude")))
+  candidates <- setdiff(vnames, exclude)
+  if (!length(candidates)) stop("No candidate data variables found (only coordinates present).")
+  
+  choose_metric <- function() {
+    # Prefer 1D [time] or time with only size-1 extra dims
+    for (vn in candidates) {
+      dims <- vapply(nc$var[[vn]]$dim, function(d) d$name, character(1))
+      lens <- vapply(nc$var[[vn]]$dim, function(d) d$len, integer(1))
+      if (any(tolower(dims) == tolower(t_name)) && all(lens[dims != t_name] %in% c(1L))) {
+        return(vn)
+      }
+    }
+    # Fallback: any var whose total length equals nT
+    for (vn in candidates) if (length(ncvar_get(nc, vn)) == nT) return(vn)
+    candidates[1]
+  }
+  
+  chosen <- choose_metric()
+  arr <- ncvar_get(nc, chosen)
+  
+  # Align to time
+  if (is.null(dim(arr))) {
+    vec <- as.numeric(arr)
+  } else {
+    varobj     <- nc$var[[chosen]]
+    vdim_names <- vapply(varobj$dim, function(d) d$name, character(1))
+    vdim_lens  <- vapply(varobj$dim, function(d) d$len, integer(1))
+    t_idx <- match(t_name, vdim_names, nomatch = 0L)
+    
+    if (t_idx == 0L && length(arr) == nT) {
+      vec <- as.numeric(arr)
+    } else if (t_idx > 0L) {
+      if (length(vdim_lens[-t_idx]) && any(vdim_lens[-t_idx] != 1L)) {
+        stop(sprintf("Variable '%s' has non-time dimensions with length > 1 (sizes: %s).",
+                     chosen, paste(vdim_lens, collapse = "x")))
+      }
+      vec <- as.numeric(drop(aperm(arr, c(t_idx, setdiff(seq_along(vdim_names), t_idx)))))
+    } else {
+      stop(sprintf("Chosen variable '%s' cannot be aligned to time.", chosen))
+    }
+  }
+  
+  if (length(vec) != nT) {
+    stop(sprintf("Time length (%d) doesn't match variable '%s' length (%d).",
+                 nT, chosen, length(vec)))
+  }
+  
+  metric_name <- if (nzchar(var_prefix)) var_prefix else chosen
+  
+  # ---- FIX: build then rename (no '..metric_name' in constructor) ----
+  out <- data.table(Time = as.Date(dates), value = vec)
+  setnames(out, "value", metric_name)
+  out[]
+}
+
 ## Load data function
 # Argument for load_and_merge_data() is 3-letter ISO code for country
 load_and_merge_data <- function(country, data_dir = "../Dengue/data") {
@@ -81,15 +204,15 @@ load_and_merge_data <- function(country, data_dir = "../Dengue/data") {
   dt_ccvi <- process_nc(file.path(data_dir, paste0(country, "-ccvi.zs.nc")), var_prefix = "")
   
   # Load global covariates
-  #dt_elnino <- process_nc(file.path(data_dir, "elninossta.nc"), var_prefix = "")
-  #dt_pandemic <- process_nc(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "")  
+  dt_elnino <- process_nc_global(file.path(data_dir, "elninossta.nc"), var_prefix = "")
+  dt_pandemic <- process_nc_global(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "")  
   
   # Merge
   dt_final <- dt_epi
   dt_final[, Region := as.integer(Region)]
   
-  tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_ccvi)
-  #dt_elnino,dt_pandemic, )
+  tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_ccvi,
+                          dt_elnino, dt_pandemic)
   
   for (tbl in tables_to_merge) {
     if (!is.null(tbl)) {
