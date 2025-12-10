@@ -13,112 +13,8 @@ library(splines)
 # HELPER FUNCTIONS
 # ==============================================================================
 source("R/functions_data.R")
+source("R/load_and_merge_fn.R")
 
-# Get end-of-month date
-get_eom <- function(x) {
-    if (is.character(x)) x <- as.Date(paste0(x, "-01"))
-    ceiling_date(x, "month") - days(1)
-}
-
-# Process standard NetCDF files (2D: Region x Time)
-process_nc <- function(file_path, var_prefix = "") {
-    nc <- nc_open(file_path)
-    on.exit(nc_close(nc))
-
-    dnames <- names(nc$dim)
-    t_dim <- if ("time" %in% dnames) "time" else "month"
-    r_dim <- if ("region" %in% dnames) "region" else "mun"
-
-    t_vals <- ncvar_get(nc, t_dim)
-    t_units <- ncatt_get(nc, t_dim, "units")$value
-
-    if (is.null(t_units)) {
-        dates <- as.Date(paste0("2000-", t_vals, "-01"))
-    } else {
-        t_units_clean <- tolower(trimws(t_units))
-        if (grepl("since", t_units_clean)) {
-            parts <- strsplit(t_units_clean, " since ")[[1]]
-            origin_str <- parts[2]
-            if (grepl("second", parts[1])) {
-                dates <- as.Date(as.POSIXct(t_vals, origin = origin_str, tz = "UTC"))
-            } else {
-                dates <- as.Date(t_vals, origin = origin_str)
-            }
-        } else {
-            dates <- as.Date(t_vals, origin = "1970-01-01")
-        }
-    }
-    dates <- get_eom(dates)
-
-    regions <- ncvar_get(nc, r_dim)
-
-    dt_out <- CJ(Date = dates, Region = regions, sorted = FALSE)
-    n_dates <- length(dates)
-    n_regions <- length(regions)
-
-    for (v in names(nc$var)) {
-        if (!v %in% dnames) {
-            val <- ncvar_get(nc, v)
-            val_dims <- dim(val)
-
-            if (!is.null(val_dims) && length(val_dims) == 2) {
-                var_dim_names <- sapply(nc$var[[v]]$dim, function(x) x$name)
-                if (var_dim_names[1] == t_dim) {
-                    val <- t(val)
-                }
-                dt_out[, (paste0(var_prefix, v)) := as.vector(val)]
-            } else if (is.null(val_dims) || length(val_dims) == 1) {
-                if (length(val) == n_regions) {
-                    dt_out[, (paste0(var_prefix, v)) := rep(as.vector(val), times = n_dates)]
-                } else if (length(val) == n_dates) {
-                    dt_out[, (paste0(var_prefix, v)) := rep(as.vector(val), each = n_regions)]
-                }
-            }
-        }
-    }
-    return(dt_out)
-}
-
-# ==============================================================================
-# DATA LOADING AND PREPARATION
-# ==============================================================================
-
-load_and_merge_data <- function(data_dir = "../Dengue/data") {
-    dt_epi <- data.table(read.csv(file.path(data_dir, "BRA_epi_training.csv")))
-    dt_epi[, Date := get_eom(Month)]
-    dt_epi[, Month := NULL]
-
-    dt_pop <- process_nc(file.path(data_dir, "BRA-population.zs.nc"), var_prefix = "")
-    dt_gdp <- process_nc(file.path(data_dir, "BRA-gdp_pc.zs.nc"), var_prefix = "gdp_")
-    dt_climate <- process_nc(file.path(data_dir, "BRA-reanalysis_monthly.zs.nc"), var_prefix = "reanalysis_")
-    dt_spe <- process_nc(file.path(data_dir, "BRA-spe06.zs.nc"), var_prefix = "")
-
-    dt_final <- dt_epi
-    dt_final[, Region := as.integer(Region)]
-
-    tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe)
-    for (tbl in tables_to_merge) {
-        if (!is.null(tbl)) {
-            if ("Region" %in% names(tbl)) tbl[, Region := as.integer(Region)]
-            dt_final <- merge(dt_final, tbl, by = c("Region", "Date"), all.x = TRUE)
-        }
-    }
-
-    setorder(dt_final, Region, Date)
-
-    dt_final[, pop_count := zoo::na.approx(pop_count, maxgap = Inf, na.rm = FALSE), by = Region]
-    dt_final[, pop_count := zoo::na.locf(pop_count, na.rm = FALSE), by = Region]
-    dt_final[, pop_count := zoo::na.locf(pop_count, fromLast = TRUE, na.rm = FALSE), by = Region]
-
-    dt_final[, pop_density := zoo::na.approx(pop_density, maxgap = Inf, na.rm = FALSE), by = Region]
-    dt_final[, pop_density := zoo::na.locf(pop_density, na.rm = FALSE), by = Region]
-    dt_final[, pop_density := zoo::na.locf(pop_density, fromLast = TRUE, na.rm = FALSE), by = Region]
-
-    dt_final[, log_cases := log1p(Cases)]
-    dt_final[, month_num := month(Date)]
-
-    return(dt_final)
-}
 
 # ==============================================================================
 # GLMMTMB FORECASTING FUNCTIONS (JOINT MODEL)
@@ -317,7 +213,7 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
 }
 
 cat("Loading data...\n")
-dt_data <- load_and_merge_data()
+dt_data <- load_and_merge_data("BRA")
 
 cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")

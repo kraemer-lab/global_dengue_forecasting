@@ -81,8 +81,8 @@ load_and_merge_data <- function(country, data_dir = "../Dengue/data") {
   dt_ccvi <- process_nc(file.path(data_dir, paste0(country, "-ccvi.zs.nc")), var_prefix = "")
   
   # Load global covariates
-  dt_elnino <- process_nc(file.path(data_dir, "elninossta.nc"), var_prefix = "")
-  dt_pandemic <- process_nc(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "")  
+  #dt_elnino <- process_nc(file.path(data_dir, "elninossta.nc"), var_prefix = "")
+  #dt_pandemic <- process_nc(file.path(data_dir, "pandemic_phase.nc"), var_prefix = "")  
   
   # Merge
   dt_final <- dt_epi

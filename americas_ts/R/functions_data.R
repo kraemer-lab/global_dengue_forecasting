@@ -15,3 +15,9 @@ lagging <- function(dt_region, variable, lag_ns = c(1, 2, 3, 4)){
   }  
 }
 
+# Get end-of-month date
+get_eom <- function(x) {
+  if (is.character(x)) x <- as.Date(paste0(x, "-01"))
+  ceiling_date(x, "month") - days(1)
+}
+
