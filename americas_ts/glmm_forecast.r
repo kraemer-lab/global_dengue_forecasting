@@ -13,7 +13,7 @@ library(splines)
 # HELPER FUNCTIONS
 # ==============================================================================
 source("R/functions_data.R")
-source("R/load_and_merge_fn.R")
+source("R/load_and_merge_processed.R")
 
 # ==============================================================================
 # GLMMTMB FORECASTING FUNCTIONS (JOINT MODEL)
@@ -233,7 +233,7 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
 }
 
 cat("Loading data...\n")
-dt_data <- load_and_merge_data("BRA")
+dt_data <- load_and_merge_data_processed("BRA", "")
 
 cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
