@@ -1,3 +1,11 @@
+# End of month function
+get_eom <- function(x) {
+  # If x is string "YYYY-MM", paste "-01" to make it a date first
+  if (is.character(x)) x <- as.Date(paste0(x, "-01"))
+  # Move to next month's 1st day, then subtract 1 day
+  ceiling_date(x, "month") - days(1)
+}
+
 # Arguments are: 'country' is 3-code ISO code, 'aggregation' is "" for adm2 and "_state" for adm1
 load_and_merge_data_processed <- function(country, aggregation, data_dir = "../Dengue/data") {
   # Require package
@@ -9,6 +17,9 @@ load_and_merge_data_processed <- function(country, aggregation, data_dir = "../D
       file.path(
         data_dir, paste0(
           country, "_integrated_forecasting_data", aggregation, ".csv"))))
+  
+  # Get end-of-month date
+  dt_final[, Date := get_eom(Date)]
   
   # Create target variable
   dt_final[, log_cases := log1p(Cases)]
