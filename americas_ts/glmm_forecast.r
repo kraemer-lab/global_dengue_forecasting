@@ -15,7 +15,6 @@ library(splines)
 source("R/functions_data.R")
 source("R/load_and_merge_fn.R")
 
-
 # ==============================================================================
 # GLMMTMB FORECASTING FUNCTIONS (JOINT MODEL)
 # ==============================================================================

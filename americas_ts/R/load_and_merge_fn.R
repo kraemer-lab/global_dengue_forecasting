@@ -88,8 +88,9 @@ load_and_merge_data <- function(country, data_dir = "../Dengue/data") {
   dt_final <- dt_epi
   dt_final[, Region := as.integer(Region)]
   
-  tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_elnino,
-                          dt_pandemic, dt_ccvi)
+  tables_to_merge <- list(dt_pop, dt_gdp, dt_climate, dt_spe, dt_swvl, dt_ccvi)
+  #dt_elnino,dt_pandemic, )
+  
   for (tbl in tables_to_merge) {
     if (!is.null(tbl)) {
       if ("Region" %in% names(tbl)) tbl[, Region := as.integer(Region)]
