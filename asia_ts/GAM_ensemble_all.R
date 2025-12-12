@@ -10,20 +10,20 @@ library(foreach)
 library(doParallel)
 
 # Load the forecast_ensemble function
-source("forecast_function_spatial.R")
+source("asia_ts/forecast_function_spatial.R")
 
 # Load data
-dt_final <- fread("LKA_dt_final.csv")
+dt_final <- fread("asia_ts/Sri_Lanka/LKA_dt_final.csv")
 dt_final[, Date := as.Date(Date)]
 dt_final[, t_idx := seq_len(.N), by = Region]
 dt_final[, logy := log1p(Cases)]
 dt_final[, month_num := month(Date)]
 
-shp_sf <- read_sf("srilanka-LKA-ADM2.shp")
+shp_sf <- read_sf("data/geometry/srilanka-LKA-ADM2.shp")
 
 # Get long and lat for each region to allow for spatial auto-correlation
 coords <- st_coordinates(st_centroid(shp_sf))
-coords <- as.data.table(coords)[, Region := shp_sf$adm2_code]
+coords <- as.data.table(coords)[, Region := shp_sf$shapeID]
 setnames(coords, c("X", "Y"), c("Longitude", "Latitude"))
 
 dt_final <- merge(dt_final, coords, by = "Region", all.x = TRUE)
@@ -155,7 +155,7 @@ process_forecast <- function(task_idx, progress_file) {
   
   # Generate forecast
   result_obj <- tryCatch({
-    result <- forecast_ensemble(train_rolling, newdata, horizon = h, n_boot = 500)
+    result <- forecast_ensemble(train_rolling, newdata, horizon = h, n_boot = 5)
     
     key <- paste0(as.character(origin_date), "_H", h)
     
@@ -236,6 +236,9 @@ clusterEvalQ(cl, {
   library(mgcv)
   library(forecast)
   library(lubridate)
+  
+  options(warn = -1)
+  
 })
 
 # Run parallel processing with progress tracking
