@@ -29,5 +29,4 @@ load_and_merge_data_processed <- function(country, aggregation, data_dir = "../D
   data.table::setnames(dt_final, old = "t2m", new = "reanalysis_t2m")
   data.table::setnames(dt_final, old = "rh", new = "reanalysis_rh")
   data.table::setnames(dt_final, old = "tp", new = "reanalysis_tp")
-  
 }
