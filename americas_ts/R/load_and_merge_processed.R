@@ -21,9 +21,20 @@ load_and_merge_data_processed <- function(country, aggregation, data_dir = "../D
   # Get end-of-month date
   dt_final[, Date := get_eom(Date)]
   
+  # Get cumulative cases from last 6 months
+  # Sort by region and date
+  setorder(dt_final, Region, Date)
+
+  # Excludes current month (t-1, t-2, ..., t-6)
+  dt_final[, cumu_cases_6m :=
+             frollsum(shift(Cases, 1), n = 6, align = "right"),
+           by = Region]
+  dt_final[, log_cumu_cases_6m := log1p(cumu_cases_6m)]
+  
   # Create target variable
   dt_final[, log_cases := log1p(Cases)]
   dt_final[, month_num := month(Date)]
+
   
   # Rename some columns
   data.table::setnames(dt_final, old = "t2m", new = "reanalysis_t2m")
