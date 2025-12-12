@@ -107,7 +107,7 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
 fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12) {
     target_col <- paste0("log_cases_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
-    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_t2m_l1, reanalysis_rh, reanalysis_tp, month_num)]
+    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_t2m_l1, ssta, reanalysis_rh, reanalysis_tp, month_num)]
 
     if (nrow(train_subset) < 24) {
         warning("Insufficient training data (n < 24)")
@@ -121,7 +121,7 @@ fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12)
     train_spline <- spline_res$data
 
     ns_cols <- unlist(lapply(
-        c("log_cases_s", "t2m_s", "t2m_l1_s", "rh_s", "tp_s"),
+        c("log_cases_s", "t2m_s", "t2m_l1_s", "rh_s", "tp_s", "ssta"),
         function(p) grep(paste0("^", p), names(train_spline), value = TRUE)
     ))
     rhs <- c(ns_cols, "month_sin", "month_cos", "(1|Region_f)")
@@ -233,15 +233,18 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
 }
 
 cat("Loading data...\n")
-dt_data <- load_and_merge_data_processed("BRA", "")
+
+### !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+dt_data <- load_and_merge_data_processed("SLV", "")
 
 cat("Data dimensions:", nrow(dt_data), "rows,", ncol(dt_data), "columns\n")
 cat("Regions:", length(unique(dt_data$Region)), "\n")
 cat("Date range:", as.character(range(dt_data$Date)), "\n")
 
 #test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "28"]) # Sergipe state
-# test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "14"]) # Roraima state
-test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "43"]) # Rio Grande do Sul state
+#test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "14"]) # Roraima state
+#test_region <- unique(dt_data$Region[substr(dt_data$Region, 1, 2) == "43"]) # Rio Grande do Sul state
+test_region <- "EL SALVADOR"
 
 forecast_dates <- unique(dt_data[year(Date) %in% c(2021, 2022)]$Date)
 
@@ -271,4 +274,5 @@ metrics
 
 #saveRDS(results, "results/sergipe.RDS")
 #saveRDS(results, "results/roraima.RDS")
-saveRDS(results, "results/rio_grande_du_sul.RDS")
+#saveRDS(results, "results/rio_grande_du_sul.RDS")
+saveRDS(results, "results/el_salvador.RDS")
