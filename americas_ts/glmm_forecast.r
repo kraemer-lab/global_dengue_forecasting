@@ -88,8 +88,10 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
     df_log <- max(1L, df_smooth - 1L)
     res_log <- add_one(data_out, "log_cases", "log_cases_s", ns_meta[["log_cases"]], df_override = df_log)
     res_t2m <- add_one(res_log$data, "reanalysis_t2m", "t2m_s", ns_meta[["reanalysis_t2m"]])
-    # Add a single lagged temperature term (1-month back) with same df as contemporaneous
+    
+    # Add lagged temperature term (1- and 2-month back) with same df as contemporaneous
     res_t2m_l1 <- add_one(res_t2m$data, "reanalysis_t2m_l1", "t2m_l1_s", ns_meta[["reanalysis_t2m_l1"]])
+    res_t2m_l2 <- add_one(res_t2m$data, "reanalysis_t2m_l2", "t2m_l2_s", ns_meta[["reanalysis_t2m_l2"]])
     res_rh  <- add_one(res_t2m_l1$data, "reanalysis_rh", "rh_s", ns_meta[["reanalysis_rh"]])
     res_tp  <- add_one(res_rh$data,      "reanalysis_tp", "tp_s", ns_meta[["reanalysis_tp"]])
 
@@ -107,7 +109,9 @@ add_spline_features <- function(data, df_smooth, ns_meta = NULL) {
 fit_glmm_horizon <- function(train_data, horizon, k_smooth = 3, k_seasonal = 12) {
     target_col <- paste0("log_cases_", horizon, "m")
     train_subset <- train_data[!is.na(get(target_col))]
-    train_subset <- train_subset[complete.cases(log_cases, reanalysis_t2m, reanalysis_t2m_l1, ssta, reanalysis_rh, reanalysis_tp, month_num)]
+    train_subset <- train_subset[complete.cases(
+      log_cases, reanalysis_t2m, reanalysis_t2m_l1, reanalysis_t2m_l2, ssta,
+      reanalysis_rh, reanalysis_tp, month_num)]
 
     if (nrow(train_subset) < 24) {
         warning("Insufficient training data (n < 24)")
@@ -197,7 +201,9 @@ rolling_forecast <- function(dt_data, region_ids, forecast_dates, horizons = c(1
     # Create lagged targets by region
     lagging(dt_subset, log_cases, lag_ns = c(1, 3, 6))
     # Create a single lagged predictor (1-month back) for temperature
-    lagging(dt_subset, reanalysis_t2m, lag_ns = 1, direction = "lag")
+    lagging(dt_subset, reanalysis_t2m, lag_ns = c(1,2), direction = "lag")
+    #lagging(dt_subset, reanalysis_tp, lag_ns = c(1,2,3,4), direction = "lag")
+    #lagging(dt_subset, reanalysis_rh, lag_ns = c(1,2,3,4), direction = "lag")
     
     obs_lookup <- dt_subset[, .(Region, target_date = Date, observed = log_cases)]
 
