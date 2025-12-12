@@ -5,24 +5,28 @@ library(lubridate)
 library(ggplot2)
 library(patchwork)
 library(sf)
+library(parallel)
+library(foreach)
+library(doParallel)
 
+# Load the forecast_ensemble function
+source("forecast_function_spatial.R")
 
 # Load data
-dt_final <- fread("asia_ts/Sri_Lanka/LKA_dt_final.csv")
+dt_final <- fread("LKA_dt_final.csv")
 dt_final[, Date := as.Date(Date)]
 dt_final[, t_idx := seq_len(.N), by = Region]
 dt_final[, logy := log1p(Cases)]
 dt_final[, month_num := month(Date)]
 
-shp_sf <- read_sf("data/geometry/srilanka-LKA-ADM2.shp")
+shp_sf <- read_sf("srilanka-LKA-ADM2.shp")
 
-# get long and lat for each region to allow for spatial auto-correlation
+# Get long and lat for each region to allow for spatial auto-correlation
 coords <- st_coordinates(st_centroid(shp_sf))
-coords <- as.data.table(coords)[, Region := shp_sf$shapeID]
+coords <- as.data.table(coords)[, Region := shp_sf$adm2_code]
 setnames(coords, c("X", "Y"), c("Longitude", "Latitude"))
 
 dt_final <- merge(dt_final, coords, by = "Region", all.x = TRUE)
-
 
 dt_final[order(Region, Date), `:=`(
   Cases_lag1 = shift(Cases, 1),
@@ -79,95 +83,216 @@ cat("Horizons to forecast:", paste(horizons, collapse = ", "), "months\n")
 cat("Total forecasts to generate:", length(forecast_origins) * length(horizons), "\n\n")
 
 # =============================================================================
-# ROLLING MULTI-HORIZON FORECASTS
+# PREPARE FOR PARALLEL PROCESSING
 # =============================================================================
 
-cat("=== STARTING ROLLING FORECASTS ===\n")
-cat("Started at:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n\n")
+# Create all combinations of origins and horizons
+forecast_tasks <- expand.grid(
+  origin_idx = seq_along(forecast_origins),
+  horizon = horizons,
+  stringsAsFactors = FALSE
+)
 
-forecasts_rolling <- list()
-total_forecasts <- length(forecast_origins) * length(horizons)
-forecast_counter <- 0
-start_time <- Sys.time()
+cat("Total tasks:", nrow(forecast_tasks), "\n\n")
 
-for (i in seq_along(forecast_origins)) {
-  origin_date <- forecast_origins[i]
-  origin_idx <- dt_reg[Date == origin_date, unique(t_idx)]
+# =============================================================================
+# DEFINE PROCESS_FORECAST FUNCTION (BEFORE CLUSTER)
+# =============================================================================
+
+process_forecast <- function(task_idx, progress_file) {
+  origin_idx <- forecast_tasks$origin_idx[task_idx]
+  h <- forecast_tasks$horizon[task_idx]
+  
+  origin_date <- forecast_origins[origin_idx]
   
   # Expanding window: train on all data before origin
   train_rolling <- dt_reg[Date < origin_date]
   
   if (nrow(train_rolling) < 24) {
-    cat(sprintf("[%d/%d origins] Skipping %s - insufficient training data\n",
-                i, length(forecast_origins), as.character(origin_date)))
-    next
+    return(list(
+      key = NULL,
+      result = NULL,
+      status = "insufficient_data",
+      origin_date = origin_date,
+      horizon = h
+    ))
   }
   
-  cat(sprintf("\n[%d/%d origins] ORIGIN: %s (n_train = %d)\n",
-              i, length(forecast_origins), as.character(origin_date), 
-              nrow(train_rolling)))
-  cat(sprintf("Elapsed: %.1f min | Est. remaining: %.1f min\n",
-              as.numeric(difftime(Sys.time(), start_time, units = "mins")),
-              as.numeric(difftime(Sys.time(), start_time, units = "mins")) / 
-                max(1, forecast_counter) * (total_forecasts - forecast_counter)))
+  # Target date is origin + h months
+  target_date <- origin_date %m+% months(h)
   
-  # Loop through horizons
-  for (h in horizons) {
-    forecast_counter <- forecast_counter + 1
-    
-    # Target date is origin + h months
-    target_date <- origin_date %m+% months(h)
-    
-    # Check if target date exists in data
-    if (!target_date %in% dt_reg$Date) {
-      # Find closest date
-      dt_reg[, date_diff := abs(as.numeric(Date - target_date))]
-      target_date <- dt_reg[date_diff == min(date_diff), Date][1]
-      dt_reg[, date_diff := NULL]
-    }
-    
-    # Check if we have data for this target
-    if (!target_date %in% dt_reg$Date) {
-      cat(sprintf("  [H=%d] Target %s not in data - skipping\n", 
-                  h, as.character(target_date)))
-      next
-    }
-    
-    target_idx <- dt_reg[Date == target_date, unique(t_idx)]
-    
-    cat(sprintf("  [%d/%d] Forecasting H=%d → %s...",
-                forecast_counter, total_forecasts, h, as.character(target_date)))
-    
-    newdata <- dt_reg[t_idx == target_idx]
-    
-    if (nrow(newdata) == 0) {
-      cat(" NO DATA - skipping\n")
-      next
-    }
-    
-    # Generate forecast
-    forecast_start <- Sys.time()
-    tryCatch({
-      result <- forecast_ensemble(train_rolling, newdata, horizon = h, n_boot = 500)
-      
-      # Store with unique key
-      key <- paste0(as.character(origin_date), "_H", h)
-      forecasts_rolling[[key]] <- result
-      
-      forecast_time <- as.numeric(difftime(Sys.time(), forecast_start, units = "secs"))
-      cat(sprintf(" DONE (%.1fs)\n", forecast_time))
-    }, error = function(e) {
-      cat(sprintf(" FAILED: %s\n", e$message))
-    })
+  # Check if target date exists in data
+  if (!target_date %in% dt_reg$Date) {
+    # Find closest date
+    dt_reg[, date_diff := abs(as.numeric(Date - target_date))]
+    target_date <- dt_reg[date_diff == min(date_diff), Date][1]
+    dt_reg[, date_diff := NULL]
   }
+  
+  # Check if we have data for this target
+  if (!target_date %in% dt_reg$Date) {
+    return(list(
+      key = NULL,
+      result = NULL,
+      status = "no_target_data",
+      origin_date = origin_date,
+      horizon = h
+    ))
+  }
+  
+  target_idx <- dt_reg[Date == target_date, unique(t_idx)]
+  newdata <- dt_reg[t_idx == target_idx]
+  
+  if (nrow(newdata) == 0) {
+    return(list(
+      key = NULL,
+      result = NULL,
+      status = "no_newdata",
+      origin_date = origin_date,
+      horizon = h
+    ))
+  }
+  
+  # Generate forecast
+  result_obj <- tryCatch({
+    result <- forecast_ensemble(train_rolling, newdata, horizon = h, n_boot = 500)
+    
+    key <- paste0(as.character(origin_date), "_H", h)
+    
+    # Write progress to file every task
+    if (task_idx %% 5 == 0) {
+      write(sprintf("[%s] Completed %d/%d tasks (%.1f%%) | Origin: %s, H=%d", 
+                    format(Sys.time(), "%H:%M:%S"), 
+                    task_idx, 
+                    nrow(forecast_tasks),
+                    100 * task_idx / nrow(forecast_tasks),
+                    as.character(origin_date),
+                    h), 
+            file = progress_file, append = TRUE)
+    }
+    
+    list(
+      key = key,
+      result = result,
+      status = "success",
+      origin_date = origin_date,
+      horizon = h,
+      target_date = target_date
+    )
+  }, error = function(e) {
+    list(
+      key = NULL,
+      result = NULL,
+      status = paste0("error: ", e$message),
+      origin_date = origin_date,
+      horizon = h
+    )
+  })
+  
+  return(result_obj)
 }
+
+# =============================================================================
+# PARALLEL ROLLING MULTI-HORIZON FORECASTS
+# =============================================================================
+
+# Detect number of cores
+n_cores <- detectCores() - 1  # Leave 1 core free
+cat("Using", n_cores, "cores for parallel processing\n")
+
+# Register parallel backend
+cl <- makeCluster(n_cores)
+registerDoParallel(cl)
+
+cat("\n=== STARTING PARALLEL ROLLING FORECASTS ===\n")
+cat("Started at:", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "\n")
+cat("Running on", n_cores, "cores\n\n")
+
+# Initialize progress file
+progress_file <- "forecast_progress.txt"
+writeLines(c(
+  "=== FORECAST PROGRESS LOG ===",
+  paste("Started:", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
+  paste("Total tasks:", nrow(forecast_tasks)),
+  paste("Cores:", n_cores),
+  "========================",
+  ""
+), progress_file)
+
+cat("Progress will be logged to:", progress_file, "\n")
+cat("Open this file in a text editor to monitor progress\n")
+cat("Or run: tail -f", progress_file, "(on Mac/Linux)\n\n")
+
+start_time <- Sys.time()
+
+# Export necessary objects to cluster
+clusterExport(cl, c("dt_reg", "forecast_origins", "forecast_ensemble", 
+                    "initial_train_end", "forecast_tasks", "process_forecast",
+                    "progress_file"))
+
+# Load required packages on each worker
+clusterEvalQ(cl, {
+  library(data.table)
+  library(mgcv)
+  library(forecast)
+  library(lubridate)
+})
+
+# Run parallel processing with progress tracking
+cat("Processing forecasts in parallel...\n")
+cat("(Console output is limited during parallel processing)\n")
+cat("Check", progress_file, "for detailed progress\n\n")
+
+results_list <- parLapplyLB(cl, seq_len(nrow(forecast_tasks)), function(i) {
+  process_forecast(i, progress_file)
+})
 
 end_time <- Sys.time()
 total_time <- difftime(end_time, start_time, units = "mins")
 
-cat("\n✓ Rolling forecasts complete!\n")
+# Write completion message to progress file
+write(c(
+  "",
+  "========================",
+  paste("Completed:", format(end_time, "%Y-%m-%d %H:%M:%S")),
+  paste("Total time:", round(total_time, 1), "minutes"),
+  paste("Average per task:", round(as.numeric(total_time) * 60 / nrow(forecast_tasks), 1), "seconds")
+), file = progress_file, append = TRUE)
+
+# Stop cluster
+stopCluster(cl)
+
+cat("\n✓ Parallel forecasts complete!\n")
 cat("Total time:", round(total_time, 1), "minutes\n")
-cat("Generated", length(forecasts_rolling), "forecast sets\n")
+cat("Average time per forecast:", round(as.numeric(total_time) * 60 / nrow(forecast_tasks), 1), "seconds\n")
+
+# =============================================================================
+# PROCESS RESULTS
+# =============================================================================
+
+cat("\n=== PROCESSING RESULTS ===\n")
+
+# Extract successful forecasts
+forecasts_rolling <- list()
+failed_forecasts <- list()
+
+for (res in results_list) {
+  if (res$status == "success") {
+    forecasts_rolling[[res$key]] <- res$result
+  } else {
+    failed_forecasts[[length(failed_forecasts) + 1]] <- res
+  }
+}
+
+cat("Successful forecasts:", length(forecasts_rolling), "\n")
+cat("Failed/skipped forecasts:", length(failed_forecasts), "\n")
+
+if (length(failed_forecasts) > 0) {
+  cat("\nFailure summary:\n")
+  failure_table <- table(sapply(failed_forecasts, function(x) x$status))
+  print(failure_table)
+}
+
 cat("Finished at:", format(end_time, "%Y-%m-%d %H:%M:%S"), "\n\n")
 
 # =============================================================================
@@ -307,10 +432,6 @@ print(performance_by_region)
 # =============================================================================
 # VISUALIZATION
 # =============================================================================
-
-library(ggplot2)
-library(patchwork)
-library(scales)
 
 cat("\n=== CREATING VISUALIZATIONS ===\n")
 
@@ -509,8 +630,9 @@ p7 <- ggplot(all_results[Model == "Ensemble"],
 main_figure <- (p1 / p2) | (p3a / p4a)
 main_figure <- main_figure + 
   plot_annotation(
-    title = "Rolling Multi-Horizon Dengue Forecasts (2017 onwards)",
-    subtitle = paste0("Training: 2015-2016 | Rolling monthly with horizons 1, 3, 6 months"),
+    title = "Rolling Multi-Horizon Dengue Forecasts (2017 onwards) - PARALLEL",
+    subtitle = paste0("Training: 2015-2016 | Rolling monthly | Completed in ", 
+                      round(total_time, 1), " minutes using ", n_cores, " cores"),
     theme = theme(plot.title = element_text(size = 18, face = "bold"),
                   plot.subtitle = element_text(size = 12, color = "gray40"))
   )
@@ -528,45 +650,28 @@ print(main_figure)
 print(technical_figure)
 
 # Save
-ggsave("rolling_multihorizon_01_main_figure.png", main_figure, 
+ggsave("parallel_rolling_01_main_figure.png", main_figure, 
        width = 16, height = 10, dpi = 300)
-ggsave("rolling_multihorizon_02_technical.png", technical_figure, 
+ggsave("parallel_rolling_02_technical.png", technical_figure, 
        width = 14, height = 14, dpi = 300)
-ggsave("rolling_multihorizon_03_by_horizon.png", p1, width = 14, height = 7, dpi = 300)
-ggsave("rolling_multihorizon_04_model_comparison.png", p2, width = 14, height = 7, dpi = 300)
-ggsave("rolling_multihorizon_05_performance_horizon.png", (p3a | p3b), 
+ggsave("parallel_rolling_03_by_horizon.png", p1, width = 14, height = 7, dpi = 300)
+ggsave("parallel_rolling_04_model_comparison.png", p2, width = 14, height = 7, dpi = 300)
+ggsave("parallel_rolling_05_performance_horizon.png", (p3a | p3b), 
        width = 12, height = 5, dpi = 300)
-ggsave("rolling_multihorizon_06_performance_model.png", (p4a | p4b), 
+ggsave("parallel_rolling_06_performance_model.png", (p4a | p4b), 
        width = 12, height = 5, dpi = 300)
-ggsave("rolling_multihorizon_07_heatmap.png", p5, width = 10, height = 6, dpi = 300)
-ggsave("rolling_multihorizon_08_regional.png", p6, width = 10, height = 8, dpi = 300)
-ggsave("rolling_multihorizon_09_errors_time.png", p7, width = 12, height = 6, dpi = 300)
+ggsave("parallel_rolling_07_heatmap.png", p5, width = 10, height = 6, dpi = 300)
+ggsave("parallel_rolling_08_regional.png", p6, width = 10, height = 8, dpi = 300)
+ggsave("parallel_rolling_09_errors_time.png", p7, width = 12, height = 6, dpi = 300)
 
 # Export results
-fwrite(performance_summary, "rolling_multihorizon_performance_summary.csv")
-fwrite(performance_by_horizon, "rolling_multihorizon_performance_by_horizon.csv")
-fwrite(performance_model_horizon, "rolling_multihorizon_performance_model_horizon.csv")
-fwrite(performance_by_region, "rolling_multihorizon_performance_by_region.csv")
-fwrite(all_results, "rolling_multihorizon_detailed_results.csv")
+fwrite(performance_summary, "parallel_rolling_performance_summary.csv")
+fwrite(performance_by_horizon, "parallel_rolling_performance_by_horizon.csv")
+fwrite(performance_model_horizon, "parallel_rolling_performance_model_horizon.csv")
+fwrite(performance_by_region, "parallel_rolling_performance_by_region.csv")
+fwrite(all_results, "parallel_rolling_detailed_results.csv")
 
-cat("\n✓ All rolling multi-horizon forecast visualizations complete!\n")
-cat("\nFiles saved:\n")
-cat("  rolling_multihorizon_*.png - Visualizations\n")
-cat("  rolling_multihorizon_*.csv - Results tables\n")
-```
-
-Key features added:
-  1. **Progress tracking**: Shows `[i/total]` for each origin and forecast
-2. **Time estimates**: Shows elapsed time and estimated remaining time
-3. **Detailed timing**: Shows how long each individual forecast takes
-4. **Overall timer**: Reports total time at the end
-5. **Clear structure**: Easy to see which origin and horizon is being processed
-6. **Error handling**: Continues even if individual forecasts fail
-
-The progress output will look like:
-  ```
-[1/36 origins] ORIGIN: 2017-01-31 (n_train = 480)
-Elapsed: 2.3 min | Est. remaining: 45.2 min
-[1/108] Forecasting H=1 → 2017-02-28... DONE (8.2s)
-[2/108] Forecasting H=3 → 2017-04-30... DONE (8.5s)
-[3/108] Forecasting H=6 → 2017-07-31... DONE (8.3s)
+cat("\n✓ All parallel rolling forecasts complete!\n")
+cat("Speedup: Using", n_cores, "cores\n")
+cat("Files saved with 'parallel_rolling_' prefix\n")
+cat("Check 'forecast_progress.txt' for detailed execution log\n")
