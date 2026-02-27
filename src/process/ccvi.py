@@ -59,6 +59,8 @@ def process():
             "VUL_socioeconomic_deprivation",
             "VUL_socioeconomic_health",
             "VUL_socioeconomic_inequality",
+            "VUL_socioeconomic_agriculture",
+            "VUL_environmental_deforestation",
         ]
     ].astype("float32")
     ds = ds.rename({"lon": "longitude", "lat": "latitude"})
