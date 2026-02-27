@@ -163,3 +163,4 @@ https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2022/LKA/v1/1km
 https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2023/LKA/v1/1km_ua/constrained/lka_pop_2023_CN_1km_R2025A_UA_v1.tif
 https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2024/LKA/v1/1km_ua/constrained/lka_pop_2024_CN_1km_R2025A_UA_v1.tif
 https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/LKA/v1/1km_ua/constrained/lka_pop_2025_CN_1km_R2025A_UA_v1.tif
+https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/COD/v1/1km_ua/constrained/cod_pop_2025_CN_1km_R2025A_UA_v1.tif

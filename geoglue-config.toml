@@ -33,4 +33,4 @@ LKA = { file = "data/geometry/srilanka-LKA-ADM2.shp", pk = "shapeID" }
 # Indonesia
 IDN = { file = "data/geometry/indonesia_adm1.shp", pk = "adm1_code" }
 # Democratic Republic of Congo
-DRC = { file = "data/geometry/DRC_Health_zones.shp", pk = "ZSCode" }
+COD = { file = "data/geometry/DRC_Health_zones.shp", pk = "ZSCode" }
