@@ -8,7 +8,7 @@ from geoglue.util import fix_lonlat
 data = Path(os.getenv("DENGUE_HACKATHON_DATA", "data"))
 (data / "processed").mkdir(exist_ok=True)
 
-INPUT = data / "raw" / "ccvi-full-2025-3" / "index-full.parquet"
+INPUT = data / "raw" / "ccvi-full-2025-4" / "index-full.parquet"
 
 
 def output_path(year: int):
@@ -69,9 +69,8 @@ def process():
 
     outputs = []
     for year, ds_y in ds.groupby("time.year"):
-        if year > 2023:
+        if year > 2024:
             # no VUL_socioeconomic_inequality data in 2025, skip year entirely
-            # no VUL_socioeconomic_health data in 2024, skip year entirely
             continue
         opath = output_path(year)
         ds_y.to_netcdf(opath)

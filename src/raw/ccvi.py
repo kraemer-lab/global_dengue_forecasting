@@ -10,7 +10,7 @@ URL = "https://climate-conflict.org/www/latest-data/full"
 
 
 def output_path():
-    return data / "raw" / "ccvi-full-2025-3" / "index-full.parquet"
+    return data / "raw" / "ccvi-full-2025-4" / "index-full.parquet"
 
 
 def download():
